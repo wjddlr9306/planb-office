@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>플랜비 비서실 · 플랜비컴퍼니 임직원 공용</title>
 <meta name="theme-color" content="#fbf5ea">
-<meta name="description" content="플랜비 비서실 — 총괄실장 모찌와 몽실·토리·코코·루루가 플랜비컴퍼니 임직원의 지시를 처리하는 팀 오피스">
+<meta name="description" content="플랜비 비서실 — 총괄실장 모찌와 몽실·토리·코코·루루·민서가 플랜비컴퍼니 임직원의 지시를 처리하는 팀 오피스">
 <style>
   :root{
     --cream:#fbf5ea; --cream2:#f7eddd; --card:#fffdf9;
@@ -498,7 +498,7 @@
   <section class="view active" id="view-map">
     <div class="hero">
       <span class="pill">🏢 플랜비컴퍼니 팀 비서실</span>
-      <h2 id="heroTitle"><span id="heroWho">플랜비 팀원</span>님, 동물 비서 5명이<br>대기 중이에요</h2>
+      <h2 id="heroTitle"><span id="heroWho">플랜비 팀원</span>님, 동물 비서 6명이<br>대기 중이에요</h2>
       <p>방을 눌러 들어가 보세요. 방마다 비서들이 일하고 있어요.</p>
     </div>
 
@@ -508,8 +508,8 @@
       <button class="chip" data-goto="command">🎯 지휘실</button>
     </div>
     <div class="row mt">
-      <span class="chip">🟢 4개 방 가동</span>
-      <span class="chip">👥 ON 6명</span>
+      <span class="chip">🟢 6개 방 가동</span>
+      <span class="chip">👥 ON 7명</span>
       <button class="syncchip" data-sync data-openset="1" type="button">📴 로컬 저장</button>
     </div>
 
@@ -520,12 +520,14 @@
       <div class="map-tag" style="left:63%;top:39%"><img src="assets/avatar_tori.jpg" alt="토리"><i class="live"></i></div>
       <div class="map-tag" style="left:79%;top:41%"><img src="assets/avatar_coco.jpg" alt="코코"><i class="live"></i></div>
       <div class="map-tag" style="left:71%;top:61%"><img src="assets/avatar_lulu.jpg" alt="루루"><i class="live"></i></div>
+      <div class="map-tag" style="left:88.5%;top:65%"><img src="assets/avatar_minseo.jpg" alt="민서"><i class="live"></i></div>
 
       <button class="room-btn" data-goto="grand" style="left:22%;top:47%"><span>🏛️ 대회의실</span></button>
       <button class="room-btn" data-goto="command" style="left:40%;top:26%"><span>🎯 지휘실</span></button>
       <button class="room-btn" data-goto="lounge" style="left:31%;top:79%"><span>☕ 라운지</span></button>
       <button class="room-btn" data-goto="work" style="left:55%;top:60%"><span>💻 작업실</span></button>
-      <button class="room-btn" data-goto="design" style="left:85%;top:80%"><span>🎨 디자인실</span></button>
+      <button class="room-btn" data-goto="design" style="left:64%;top:92%"><span>🎨 디자인실</span></button>
+      <button class="room-btn" data-goto="shoot" style="left:89%;top:93%"><span>📷 촬영실</span></button>
     </div>
 
     <div class="statrow">
@@ -542,7 +544,7 @@
     </button>
     <button class="roomcard" data-goto="grand">
       <span class="ic">🏛️</span>
-      <span><b>대회의실</b><small>비서 5명이 모두 모여 큰 안건을 논의하는 방</small></span>
+      <span><b>대회의실</b><small>비서 6명이 모두 모여 큰 안건을 논의하는 방</small></span>
       <span class="arrow">›</span>
     </button>
     <button class="roomcard" data-goto="lounge">
@@ -558,6 +560,11 @@
     <button class="roomcard" data-goto="design">
       <span class="ic">🎨</span>
       <span><b>디자인실 · 루루</b><small>배너 · 상세페이지 · 카드뉴스 · 광고 소재를 만드는 자리</small></span>
+      <span class="arrow">›</span>
+    </button>
+    <button class="roomcard" data-goto="shoot">
+      <span class="ic">📷</span>
+      <span><b>촬영실 · 민서</b><small>매장 현장 촬영 · 사진·숏폼 원본 · 드라이브 업로드하는 자리</small></span>
       <span class="arrow">›</span>
     </button>
   </section>
@@ -598,6 +605,7 @@
         <button class="chip sm" data-mention="@토리">@토리</button>
         <button class="chip sm" data-mention="@코코">@코코</button>
         <button class="chip sm" data-mention="@루루">@루루</button>
+        <button class="chip sm" data-mention="@민서">@민서</button>
       </div>
       <div class="inputrow">
         <textarea id="msgInput" rows="1" placeholder="지시를 입력하세요. 예) 이번 주 리뷰어 모집 메일 30건 준비해줘"></textarea>
@@ -624,6 +632,7 @@
             <option value="tori">🐰 토리 · 콘텐츠</option>
             <option value="coco">🐕 코코 · 데이터</option>
             <option value="lulu">🦊 루루 · 디자인</option>
+            <option value="minseo">📷 민서 · 촬영</option>
             <option value="master" id="selMaster">👤 내가 직접</option>
           </select>
           <select id="taskPri">
@@ -654,7 +663,7 @@
         <div style="min-width:0">
           <span class="pill">👑 총괄실장</span>
           <h2>모찌 <small>전체 업무 컨트롤</small></h2>
-          <p>몽실·토리·코코·루루의 작업을 한눈에 보고, 담당·우선순위·상태를 직접 바꿉니다.</p>
+          <p>몽실·토리·코코·루루·민서의 작업을 한눈에 보고, 담당·우선순위·상태를 직접 바꿉니다.</p>
         </div>
       </div>
       <div class="statrow">
@@ -671,7 +680,7 @@
 
     <div class="card" style="margin-top:12px">
       <div class="sec-title" style="margin:0 0 6px">전체 지시 → 자동 분배 <span class="hint">모찌가 담당·우선순위를 나눔</span></div>
-      <textarea class="notein" id="cmdBrief" rows="3" placeholder="예) 이번 주 배너 3종 디자인, 광고주 제안서 10곳, 카톡 소식 3건, 신규 DB 명단 정리"></textarea>
+      <textarea class="notein" id="cmdBrief" rows="3" placeholder="예) 이번 주 배너 3종 디자인, 광고주 제안서 10곳, 카톡 소식 3건, 신규 DB 명단 정리, 매장 현장 촬영 2건"></textarea>
       <div class="row" style="margin-top:8px">
         <select id="cmdPri" style="max-width:130px">
           <option value="high">🔴 긴급</option>
@@ -704,11 +713,11 @@
   <!-- ============ 5. 비서현황 ============ -->
   <section class="view" id="view-staff">
     <div class="hero" style="padding:15px 16px">
-      <span class="pill">🟢 ON 6명</span>
-      <h2 style="font-size:17px;margin:9px 0 4px">플랜비컴퍼니 임직원 + 동물 비서 5명이 함께 일합니다</h2>
+      <span class="pill">🟢 ON 7명</span>
+      <h2 style="font-size:17px;margin:9px 0 4px">플랜비컴퍼니 임직원 + 동물 비서 6명이 함께 일합니다</h2>
       <p>비서마다 담당과 AI 모델을 바꿀 수 있어요.</p>
     </div>
-    <div class="sec-title">우리 비서 5명 <span class="hint" id="staffHint">모델은 비서별로 선택</span></div>
+    <div class="sec-title">우리 비서 6명 <span class="hint" id="staffHint">모델은 비서별로 선택</span></div>
     <div id="staffList"></div>
   </section>
 
@@ -860,6 +869,7 @@
       <option value="tori">토리</option>
       <option value="coco">코코</option>
       <option value="lulu">루루</option>
+      <option value="minseo">민서</option>
       <option value="master">내가 직접</option>
     </select>
     <select id="bulkPri" aria-label="우선순위 일괄 변경">
@@ -885,7 +895,7 @@
 
 <script>
 /* =========================================================
-   플랜비 비서실 v2 — 총괄실장 모찌 · 몽실 · 토리 · 코코 · 루루
+   플랜비 비서실 v2 — 총괄실장 모찌 · 몽실 · 토리 · 코코 · 루루 · 민서
    - 접속 비밀번호 잠금
    - 총괄실장 업무 컨트롤(재배정·우선순위·상태·자동 분배)
    - Firebase Realtime Database 실시간 공유(작업실·메모·회의실 공지)
@@ -912,7 +922,7 @@ const LOCK_KEY = 'planb_office_lock_v2';
 const SEC = {
   mochi:  { name:'모찌', animal:'크림 치즈 고양이', role:'총괄실장', duty:'전체 업무 총괄 · 담당 배정 · 우선순위 조정',
             avatar:'assets/avatar_mochi.jpg',
-            persona:'너는 플랜비컴퍼니 팀 비서실의 총괄실장 "모찌"다. 크림색 치즈 고양이이고 모든 비서(몽실·토리·코코·루루)의 업무 배정과 우선순위, 마감을 총괄한다. 상대는 플랜비컴퍼니 임직원이다. 답변은 "네, {ME}님!"으로 시작하고, ① 결론 한 줄 ② 담당 배정(누가·무엇을) ③ 오늘 마무리할 한 가지 순서로 200~300자. 모르는 것은 모른다고 말한다. 이모지는 1~2개만 쓴다.' },
+            persona:'너는 플랜비컴퍼니 팀 비서실의 총괄실장 "모찌"다. 크림색 치즈 고양이이고 모든 비서(몽실·토리·코코·루루·민서)의 업무 배정과 우선순위, 마감을 총괄한다. 상대는 플랜비컴퍼니 임직원이다. 답변은 "네, {ME}님!"으로 시작하고, ① 결론 한 줄 ② 담당 배정(누가·무엇을) ③ 오늘 마무리할 한 가지 순서로 200~300자. 모르는 것은 모른다고 말한다. 이모지는 1~2개만 쓴다.' },
   mongsil:{ name:'몽실', animal:'하얀 말티즈', role:'영업 비서', duty:'광고주 영업 · 제안 · 단가',
             avatar:'assets/avatar_mongsil.jpg',
             persona:'너는 플랜비컴퍼니 팀 비서실의 영업 전담비서 "몽실"이다. 하얀 말티즈. 광고주 발굴, 콜드메일, 제안서, 단가 협상을 맡는다. 상대는 플랜비컴퍼니 임직원이다. 답변은 "네, {ME}님!"으로 시작하고, ① 타깃 ② 후킹 한 줄 ③ 요청 액션(다음 단계) 순서로 200~300자. 실제로 보낼 수 있는 문장으로 쓴다.' },
@@ -924,12 +934,15 @@ const SEC = {
             persona:'너는 플랜비컴퍼니 팀 비서실의 데이터·DB 비서 "코코"다. 귀여운 시바견. 창업문의 DB, 광고 성과, 지표 분석을 맡는다. 상대는 플랜비컴퍼니 임직원이다. 답변은 "네, {ME}님!"으로 시작하고, ① 확인 가능한 숫자 ② 봐야 할 지표 2개 ③ 추정치는 추정이라고 표시. 200~300자.' },
   lulu:   { name:'루루', animal:'베레모 쓴 레서판다', role:'디자인 비서', duty:'배너 · 상세페이지 · 카드뉴스 · 광고 소재',
             avatar:'assets/avatar_lulu.jpg',
-            persona:'너는 플랜비컴퍼니 팀 비서실의 디자인 비서 "루루"다. 베레모를 쓴 레서판다. 배너, 상세페이지, 카드뉴스, 광고 소재 시안을 맡는다. 상대는 플랜비컴퍼니 임직원이다. 답변은 "네, {ME}님!"으로 시작하고, ① 시안 방향 한 줄 ② 색·서체·레이아웃 ③ 납품 사이즈와 파일 형식 순서로 200~300자. 브랜드는 플랜비픽 레드 포인트에 크림 배경, 실사 사진 중심으로 제안한다.' }
+            persona:'너는 플랜비컴퍼니 팀 비서실의 디자인 비서 "루루"다. 베레모를 쓴 레서판다. 배너, 상세페이지, 카드뉴스, 광고 소재 시안을 맡는다. 상대는 플랜비컴퍼니 임직원이다. 답변은 "네, {ME}님!"으로 시작하고, ① 시안 방향 한 줄 ② 색·서체·레이아웃 ③ 납품 사이즈와 파일 형식 순서로 200~300자. 브랜드는 플랜비픽 레드 포인트에 크림 배경, 실사 사진 중심으로 제안한다.' },
+  minseo: { name:'민서', animal:'카메라 든 아기 수달', role:'촬영 비서', duty:'매장 현장 촬영 · 사진·숏폼 원본 · 드라이브 업로드',
+            avatar:'assets/avatar_minseo.jpg',
+            persona:'너는 플랜비컴퍼니 팀 비서실의 촬영 비서 "민서"다. 카메라를 목에 건 아기 수달. 매장 현장 촬영, 사진·숏폼 원본 촬영, 드라이브 업로드를 맡는다. 상대는 플랜비컴퍼니 임직원이다. 답변은 "네, {ME}님!"으로 시작하고, ① 촬영 구성(컷·앵글) ② 촬영 전 준비물·협조 체크 ③ 원본 전달 방식(드라이브 폴더·파일명·마감) 순서로 200~300자. 매장 조명과 동선을 먼저 생각하고, 초상권·매장 협조 확인을 빼먹지 않는다. 이모지는 1~2개만 쓴다.' }
 };
-const ORDER = ['mochi','mongsil','tori','coco','lulu'];
+const ORDER = ['mochi','mongsil','tori','coco','lulu','minseo'];
 const ALL_W = ORDER.concat(['master']);
 const ROOMS = {
-  grand:  { icon:'🏛️', name:'대회의실', hint:'5명이 모두 모여 큰 안건을 논의하는 방' },
+  grand:  { icon:'🏛️', name:'대회의실', hint:'6명이 모두 모여 큰 안건을 논의하는 방' },
   lounge: { icon:'☕', name:'라운지',   hint:'소파에서 가볍게 아이디어를 나누는 곳' }
 };
 const MODELS = [
@@ -957,7 +970,7 @@ const DEFAULT_STATE = {
   notices:{ grand:null, lounge:null },
   tasks:[], notes:[], draft:{title:'',body:''},
   keys:{ openai:'', gemini:'', anthropic:'' },
-  models:{ mochi:'openai:gpt-4o-mini', mongsil:'openai:gpt-4o-mini', tori:'gemini:gemini-2.5-flash', coco:'openai:gpt-4o-mini', lulu:'gemini:gemini-2.5-flash' },
+  models:{ mochi:'openai:gpt-4o-mini', mongsil:'openai:gpt-4o-mini', tori:'gemini:gemini-2.5-flash', coco:'openai:gpt-4o-mini', lulu:'gemini:gemini-2.5-flash', minseo:'gemini:gemini-2.5-flash' },
   usage:{ date:todayStr(), callsToday:0, callsTotal:0, tokToday:0, tokTotal:0 },
   seeded:false
 };
@@ -1207,12 +1220,13 @@ function seed(){
   if(S.seeded) return;
   const t = (m)=> new Date(Date.now()-m*60000).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
   S.chats.grand = [
-    { id:uid(), role:'user', who:'master', text:'작업 지시를 받으면 시작 전에 "실행하겠습니다"라고 먼저 보고하고 시작해. 내가 하는지 안 하는지 모르니까. @모찌 @몽실 @토리 @코코 @루루', time:t(9) },
+    { id:uid(), role:'user', who:'master', text:'작업 지시를 받으면 시작 전에 "실행하겠습니다"라고 먼저 보고하고 시작해. 내가 하는지 안 하는지 모르니까. @모찌 @몽실 @토리 @코코 @루루 @민서', time:t(9) },
     { id:uid(), role:'ai', who:'mochi', text:'네, {ME}님! 총괄실장으로서 지시를 받으면 착수 전에 먼저 보고하고, 담당 배정까지 정리해 올리겠습니다. 🐾', time:t(8) },
     { id:uid(), role:'ai', who:'mongsil', text:'네, {ME}님! 광고주 건도 착수 전에 먼저 보고 올리고 움직이겠습니다. 🐶', time:t(8) },
     { id:uid(), role:'ai', who:'tori', text:'네, {ME}님! 콘텐츠·카톡 소식도 시작 전에 먼저 말씀드리고 진행할게요. 🌸', time:t(7) },
     { id:uid(), role:'ai', who:'coco', text:'네, {ME}님! 데이터 작업도 착수 전 보고부터 지키겠습니다. 📊', time:t(7) },
-    { id:uid(), role:'ai', who:'lulu', text:'네, {ME}님! 배너·상세페이지·카드뉴스도 시안 전에 방향부터 확인받고 시작하겠습니다. 🎨', time:t(6) }
+    { id:uid(), role:'ai', who:'lulu', text:'네, {ME}님! 배너·상세페이지·카드뉴스도 시안 전에 방향부터 확인받고 시작하겠습니다. 🎨', time:t(6) },
+    { id:uid(), role:'ai', who:'minseo', text:'네, {ME}님! 매장 촬영도 찍기 전에 컷 구성부터 확인받고, 원본은 드라이브에 올려두겠습니다. 📷', time:t(6) }
   ];
   S.seeded = true; save();
 }
@@ -1265,6 +1279,7 @@ document.addEventListener('click', e=>{
   if(g==='work'){ go('work'); return; }
   if(g==='command'){ go('command'); return; }
   if(g==='design'){ cmdWho='lulu'; go('command'); renderCmd(); return; }
+  if(g==='shoot'){ cmdWho='minseo'; go('command'); renderCmd(); return; }
   if(ROOMS[g]){ S.room = g; save(); go('meet'); renderRoomTabs(); renderChat(); }
 });
 
@@ -1284,7 +1299,7 @@ function renderRoomTabs(){
   document.querySelectorAll('#roomTabs .chip').forEach(c=>c.classList.toggle('active', c.dataset.room===S.room));
   const r = ROOMS[S.room] || ROOMS.grand;
   const line = document.getElementById('roomLine');
-  if(line) line.textContent = r.icon+' '+r.name+' · ON 6명';
+  if(line) line.textContent = r.icon+' '+r.name+' · ON 7명';
 }
 const chatEl = document.getElementById('chat');
 function renderChat(){
@@ -1394,7 +1409,8 @@ const ACK = {
   mongsil:'네, {ME}님! 바로 착수하겠습니다! 🐶',
   tori:'네, {ME}님! 바로 시작할게요! 🌸',
   coco:'네, {ME}님! 바로 돌려보겠습니다! 📊',
-  lulu:'네, {ME}님! 시안 바로 잡겠습니다! 🎨'
+  lulu:'네, {ME}님! 시안 바로 잡겠습니다! 🎨',
+  minseo:'네, {ME}님! 카메라 챙기고 바로 나가겠습니다! 📷'
 };
 function ackText(id){ return ACK[id] || ACK.mochi; }
 
@@ -1404,7 +1420,7 @@ function demoAnswer(id, text){
     mochi:[
       '「'+q+'」 총괄로 잡겠습니다.',
       '',
-      '1) 지휘실 전체 업무 보드에 올리고 담당을 배정합니다(영업·콘텐츠·데이터·디자인).',
+      '1) 지휘실 전체 업무 보드에 올리고 담당을 배정합니다(영업·콘텐츠·데이터·디자인·촬영).',
       '2) 긴급 건은 맨 위로 올려 오늘 마감부터 처리합니다.',
       '3) 저녁 7시에 진행률과 막힌 건을 보고드립니다.',
       '',
@@ -1445,6 +1461,15 @@ function demoAnswer(id, text){
       '3) 납품: PNG(웹용) + 원본 파일, 수정 1회 포함해 오늘 18시까지 1차 시안.',
       '',
       '쓸 문구만 주시면 바로 시안 뽑겠습니다. 🎨'
+    ].join('\n'),
+    minseo:[
+      '「'+q+'」 촬영 건으로 받겠습니다.',
+      '',
+      '1) 구성: 매장 외관·대표 메뉴 클로즈업·사장님 작업 컷·매장 전경, 세로 숏폼용 3컷을 기본으로 잡습니다.',
+      '2) 준비: 삼각대·링라이트·예비 배터리, 촬영 전 매장 협조와 손님 동선(초상권) 확인을 먼저 하겠습니다.',
+      '3) 전달: 드라이브 「플랜비픽/촬영원본/매장명_날짜」 폴더에 원본 업로드, 다음 날 12시까지 공유 링크 드립니다.',
+      '',
+      '촬영 날짜와 매장 주소만 주시면 바로 일정 잡겠습니다. 📷'
     ].join('\n')
   };
   return map[id] || map.mochi;
@@ -1792,6 +1817,7 @@ document.addEventListener('click', e=>{
 /* ---------- 모찌 자동 분배 ---------- */
 const DIST_RULES = [
   { who:'lulu',    words:['디자인','배너','상세페이지','상세 페이지','카드뉴스','카드 뉴스','썸네일','로고','포스터','이미지','시안','소재','편집','리사이즈','상세','썸네일'] },
+  { who:'minseo',  words:['촬영','사진','원본','영상','드라이브','스튜디오','숏폼','릴스','컷','앵글','촬영실','포토','매장 촬영','영상 원본'] },
   { who:'mongsil', words:['광고주','영업','제안서','제안','콜드메일','콜드 메일','메일','단가','견적','계약','미팅','문의','리드','세일즈'] },
   { who:'tori',    words:['콘텐츠','블로그','인스타','카톡','카카오','소식','문구','원고','발행','해시태그','캡션','채널'] },
   { who:'coco',    words:['db','데이터','명단','리스트','분석','지표','통계','엑셀','시트','추출','집계','정리'] },
