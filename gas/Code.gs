@@ -10,6 +10,7 @@
  *   ping            연결 확인
  *   listRecentGmail 받은편지함 최근 N건(기본 5)
  *   sendGmail       to, subject, body 로 실제 발송
+ *   mailStatus      오늘 발송 통수·남은 한도 (앱의 한도 표시용, 발송 안 함)
  *   getSheetLatest  sheetId, tabName(선택) → 헤더 + 마지막 5행
  *   appendSheetRow  sheetId, tabName(선택), values[] → 맨 아래 행 추가
  *   listTabs        sheetId → 탭 이름 목록
@@ -71,6 +72,7 @@ function run_(p) {
     case 'ping': return ping_();
     case 'listRecentGmail': return listRecentGmail_(p);
     case 'sendGmail': return sendGmail_(p);
+    case 'mailStatus': return mailStatus_();
     case 'getSheetLatest': return getSheetLatest_(p);
     case 'appendSheetRow': return appendSheetRow_(p);
     case 'listTabs': return listTabs_(p);
@@ -129,6 +131,20 @@ function sendGmail_(p) {
       subject: subject,
       sentAt: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm:ss'),
       todayCount: mailCount_()
+    }
+  };
+}
+
+function mailStatus_() {
+  var n = mailCount_();
+  return {
+    ok: true,
+    action: 'mailStatus',
+    data: {
+      date: Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd'),
+      todayCount: n,
+      cap: CFG.DAILY_MAIL_CAP,
+      remaining: Math.max(0, CFG.DAILY_MAIL_CAP - n)
     }
   };
 }

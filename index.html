@@ -468,6 +468,23 @@
   .runlog .ln:last-child{border-bottom:0}
   .runlog .ln .t{color:var(--muted); font-weight:700; flex:0 0 auto}
   .runlog .ln.bad{color:#c0503f}
+  .runmailcap{display:inline-flex; align-items:center; font-size:11px; font-weight:800; padding:6px 10px; border-radius:999px; background:#f6efe5; color:#8a6a4a; line-height:1.2}
+  .runmailcap.ok{background:#e7f7ee; color:#248a5b}
+  .runmailcap.warn{background:#fdeceb; color:#c0503f}
+  .batchprog{border:1px solid #f0d6a4; background:linear-gradient(180deg,#fffaf0,#fff4e0); border-radius:13px; padding:10px 11px; margin-top:8px}
+  .batchprog .bhead{display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12.5px; color:#7a5220}
+  .batchprog .bhead .cd{font-size:11.5px; font-weight:800; color:#b4570f; font-variant-numeric:tabular-nums}
+  .batchbar{height:7px; border-radius:99px; background:#f1e2cb; overflow:hidden; margin:9px 0 3px}
+  .batchbar i{display:block; height:100%; width:0; background:linear-gradient(90deg,#e9a94b,#c8792b); transition:width .5s}
+  .batchprog .bnext{font-size:11px; font-weight:700; color:#8a6a4a; margin-top:5px; word-break:break-word}
+  .batchlist{margin-top:7px; font-size:11.5px; line-height:1.6}
+  .batchlist .bitem{display:flex; gap:6px; padding:2px 0; border-bottom:1px dashed #f3e6d3; color:var(--ink2); word-break:break-all}
+  .batchlist .bitem:last-child{border-bottom:0}
+  .batchlist .bitem b{flex:0 0 auto; font-weight:800; color:var(--muted)}
+  .batchlist .bitem.now{color:#a9741c; font-weight:800}
+  .batchlist .bitem.ok{color:#248a5b}
+  .batchlist .bitem.bad{color:#c0503f}
+  .batchlist .bitem.skip{color:var(--muted)}
   .actcard{margin-top:7px; border:1px solid #f0d6a4; background:linear-gradient(180deg,#fffaf0,#fff3dc); border-radius:13px; padding:10px 11px}
   .actcard .at{font-size:11px; font-weight:800; color:#8a5a1c; margin-bottom:4px}
   .actcard .ab{font-size:12px; color:#5c4526; line-height:1.55; white-space:pre-wrap; word-break:break-word}
@@ -810,14 +827,22 @@
       </div>
       <div class="runout" id="runInboxOut"></div>
       <div class="formgrid">
-        <input type="text" id="runMailTo" placeholder="받는사람 메일 주소" autocomplete="off">
+        <textarea class="notein" id="runMailTo" rows="2" placeholder="받는사람 메일 주소 — 여러 명은 쉼표(,)나 줄바꿈으로 구분" autocomplete="off" spellcheck="false"></textarea>
         <input type="text" id="runMailSubject" placeholder="제목" autocomplete="off">
         <textarea class="notein" id="runMailBody" rows="4" placeholder="본문"></textarea>
       </div>
-      <div class="row" style="margin-top:8px;justify-content:flex-end">
-        <button class="btn small" id="runMailSend" type="button">✉️ 메일 발송</button>
+      <div class="row" style="margin-top:8px">
+        <span class="hint" style="font-weight:800">발송 간격</span>
+        <select id="runMailMode" aria-label="여러 명 발송 간격" style="max-width:220px">
+          <option value="safe">안전 모드 · 15~30분 랜덤</option>
+          <option value="fast">빠른 모드 · 2~5분 랜덤</option>
+        </select>
+        <span class="runmailcap" id="runMailCap">오늘 한도 확인 전</span>
+        <button class="chip sm ghost" id="runMailCapBtn" type="button">🔄 한도 확인</button>
+        <button class="btn small" id="runMailSend" type="button" style="margin-left:auto">✉️ 메일 발송</button>
       </div>
-      <div class="hint" style="text-align:left;margin-top:6px">발송 전 한 번 더 확인합니다. 하루 최대 40통까지 발송됩니다.</div>
+      <div class="hint" style="text-align:left;margin-top:6px">여러 명이면 1건씩 순서대로, 간격은 매번 새로 뽑습니다. 발송 전 한 번 더 확인합니다. 하루 최대 40통까지 발송됩니다.</div>
+      <div class="runout" id="runMailProg"></div>
       <div class="runout" id="runMailOut"></div>
     </div>
 
@@ -1100,7 +1125,7 @@ const DEFAULT_STATE = {
   keys:{ openai:'', gemini:'', anthropic:'' },
   models:{ mochi:'openai:gpt-4o-mini', mongsil:'openai:gpt-4o-mini', tori:'gemini:gemini-2.5-flash', coco:'openai:gpt-4o-mini', lulu:'gemini:gemini-2.5-flash', minseo:'gemini:gemini-2.5-flash' },
   usage:{ date:todayStr(), callsToday:0, callsTotal:0, tokToday:0, tokTotal:0 },
-  run:{ sheetId:'', tab:'', gasUrl:'', gasToken:'', log:[], mail:null, cfgOpen:false },
+  run:{ sheetId:'', tab:'', gasUrl:'', gasToken:'', log:[], mail:null, cfgOpen:false, mailMode:'safe', mailToday:null },
   seeded:false
 };
 let S = loadState();
@@ -2686,6 +2711,15 @@ async function runInbox(){
   }
 }
 
+/* ---------- 지메일: 여러 명 불규칙 시차 분산 발송 ---------- */
+const MAIL_MODES = {
+  safe: { label:'안전 모드', min:15, max:30 },   // 15~30분 랜덤
+  fast: { label:'빠른 모드', min:2,  max:5  }    // 테스트·단건용 2~5분 랜덤
+};
+const MAIL_DAILY_CAP = 40;
+let mailBatch = null;
+let mailTickTimer = null;
+
 function mailFields(){
   return {
     to: (document.getElementById('runMailTo')||{}).value ? document.getElementById('runMailTo').value.trim() : '',
@@ -2693,18 +2727,108 @@ function mailFields(){
     body: document.getElementById('runMailBody') ? document.getElementById('runMailBody').value : ''
   };
 }
+function mailModeKey(){
+  const el = document.getElementById('runMailMode');
+  const k = el && el.value;
+  return MAIL_MODES[k] ? k : 'safe';
+}
+/* 쉼표·줄바꿈·세미콜론으로 여러 명 입력. "이름 <주소>" 형식도 주소만 뽑습니다. */
+function parseRecipients(raw){
+  const parts = String(raw||'').split(/[,;\n\r\t]+/).map(s=>s.trim()).filter(Boolean);
+  const seen = {}, list = [], bad = [];
+  parts.forEach(a=>{
+    const m = a.match(/<([^>]+)>/);
+    const addr = (m ? m[1] : a).trim();
+    const key = addr.toLowerCase();
+    if(seen[key]) return;
+    seen[key] = 1;
+    if(/^[^\s@,;<>]+@[^\s@,;<>]+\.[A-Za-z]{2,}$/.test(addr)) list.push(addr); else bad.push(addr);
+  });
+  return { list:list, bad:bad };
+}
+function mailGapMs(mode){
+  const m = MAIL_MODES[mode] || MAIL_MODES.safe;
+  const lo = m.min*60, hi = m.max*60;
+  return Math.round((lo + Math.random()*(hi-lo))*1000);
+}
+function fmtGap(ms){
+  const s = Math.max(0, Math.round(Number(ms||0)/1000));
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), ss = s%60;
+  return (h ? h+'시간 ' : '') + (h || m ? m+'분 ' : '') + ss+'초';
+}
+/* 일일 한도: 실행 API가 mailStatus를 알려주면 서버 집계, 모르면 이 기기 기록 기준으로 표시 */
+function mailCap(){
+  const r = runState();
+  if(r.mailToday && r.mailToday.date === todayStr()){
+    const n = Number(r.mailToday.count)||0;
+    return { known:true, today:n, remain:Math.max(0, MAIL_DAILY_CAP-n) };
+  }
+  return { known:false, today:0, remain:MAIL_DAILY_CAP };
+}
+function setMailToday(n){
+  const c = Number(n);
+  if(!isFinite(c)) return;
+  const r = runState();
+  r.mailToday = { date: todayStr(), count: c };
+  save(); renderMailCap();
+}
+function renderMailCap(){
+  const el = document.getElementById('runMailCap');
+  if(!el) return;
+  const c = mailCap();
+  if(!c.known){ el.className='runmailcap'; el.textContent='오늘 한도 확인 전 · 최대 '+MAIL_DAILY_CAP+'통'; return; }
+  el.className = 'runmailcap ' + (c.remain <= 5 ? 'warn' : 'ok');
+  el.textContent = '오늘 남은 한도 '+c.remain+'통 / '+MAIL_DAILY_CAP+'통';
+}
+async function refreshMailCap(quiet){
+  try{
+    const d = await gasCall('mailStatus', {}, 15000);
+    if(typeof d.todayCount === 'number'){
+      setMailToday(d.todayCount);
+      if(!quiet) toast('오늘 '+d.todayCount+'통 발송 · 남은 '+Math.max(0, MAIL_DAILY_CAP-d.todayCount)+'통');
+      return true;
+    }
+  }catch(err){
+    /* 실행 API가 아직 mailStatus를 모르면 이 기기 기록으로 표시(서버는 40통을 그대로 막음) */
+  }
+  renderMailCap();
+  if(!quiet) toast('한도는 서버가 40통으로 막고 있어요 · 표시는 이 기기 기록 기준');
+  return false;
+}
+
 async function runSendMail(){
   const f = mailFields();
-  if(!f.to || f.to.indexOf('@') < 0){ toast('받는사람 메일 주소를 확인해 주세요'); return; }
+  const p = parseRecipients(f.to);
+  if(p.bad.length){ toast('주소를 확인해 주세요: '+p.bad[0]+(p.bad.length>1?' 외 '+(p.bad.length-1)+'건':'')); return; }
+  if(!p.list.length){ toast('받는사람 메일 주소를 확인해 주세요'); return; }
   if(!String(f.body||'').trim()){ toast('본문을 입력해 주세요'); return; }
-  if(!confirm('지금 실제로 메일을 보냅니다.\n\n받는사람: '+f.to+'\n제목: '+(f.subject||'(제목 없음)')+'\n\n보낼까요?')) return;
-  return sendMailNow(f, false);
+  if(mailBatch && mailBatch.running){ toast('이미 발송 중입니다 · 중지 버튼을 먼저 눌러 주세요'); return; }
+
+  if(p.list.length === 1){
+    if(!confirm('지금 실제로 메일을 보냅니다.\n\n받는사람: '+p.list[0]+'\n제목: '+(f.subject||'(제목 없음)')+'\n\n보낼까요?')) return;
+    return sendMailNow({ to:p.list[0], subject:f.subject, body:f.body }, false);
+  }
+
+  const mode = mailModeKey(), m = MAIL_MODES[mode];
+  let list = p.list.slice();
+  const skipped = 0;
+  const cap = mailCap();
+  if(cap.known && cap.remain <= 0){ toast('오늘 발송 한도('+MAIL_DAILY_CAP+'통)를 다 썼습니다'); return; }
+  if(cap.known && cap.remain < list.length){
+    if(!confirm('오늘 남은 한도가 '+cap.remain+'통입니다.\n'+list.length+'명 중 앞의 '+cap.remain+'명에게만 보내고 나머지는 건너뜁니다.\n\n계속할까요?')) return;
+    list = list.slice(0, cap.remain);
+  }
+  const eta = Math.max(1, Math.round((list.length-1)*(m.min+m.max)/2));
+  const capLine = cap.known ? ('오늘 남은 한도: '+cap.remain+'통 · ') : '';
+  if(!confirm('실제로 메일을 '+list.length+'명에게 보냅니다.\n\n간격: '+m.label+' ('+m.min+'~'+m.max+'분 중 매번 랜덤)\n'+capLine+'예상 소요: 약 '+eta+'분\n\n첫 발송은 바로, 이후 1건씩 순서대로 나갑니다.\n발송 중에는 이 화면을 켜 두세요.\n\n보낼까요?')) return;
+  startMailBatch(list, f.subject, f.body, mode, skipped);
 }
 async function sendMailNow(f, quiet){
   const out = document.getElementById('runMailOut');
   if(out) out.innerHTML = '<div class="hint" style="text-align:left">발송 중…</div>';
   try{
     const d = await gasCall('sendGmail', { to:f.to, subject:f.subject, body:f.body });
+    if(d.todayCount) setMailToday(d.todayCount);
     if(out) out.innerHTML = '<div class="mailitem"><b>발송 완료 ✅</b>'
       + '<div class="mfrom">'+esc(d.to||f.to)+' · '+esc(d.sentAt||'')+(d.todayCount?' · 오늘 '+esc(d.todayCount)+'통':'')+'</div>'
       + '<div class="msnip">'+esc(d.subject||f.subject||'(제목 없음)')+'</div></div>';
@@ -2717,6 +2841,121 @@ async function sendMailNow(f, quiet){
     if(!quiet) toast('발송 실패: '+(err.message||''));
     throw err;
   }
+}
+
+/* 여러 명 배치: 1건 발송 → 랜덤 간격 카운트다운 → 다음 1건 (중지 버튼) */
+function startMailBatch(list, subject, body, mode, skipped){
+  const b = {
+    items: list.map(a=>({ to:a, status:'wait', at:'', err:'' })),
+    subject: subject, body: body, mode: mode,
+    running: true, stopped: false, stopReason: '', nextAt: 0,
+    startedAt: nowTime(), skipped: skipped||0
+  };
+  mailBatch = b;
+  renderMailBatch();
+  if(mailTickTimer) clearInterval(mailTickTimer);
+  mailTickTimer = setInterval(mailTick, 1000);
+  runMailBatchLoop(b);
+  return b;
+}
+function mailSentCount(b){ return b.items.filter(x=>x.status==='sent').length; }
+async function runMailBatchLoop(b){
+  for(let i=0;i<b.items.length;i++){
+    if(b.stopped || mailBatch !== b) break;
+    const it = b.items[i];
+    if(i > 0){
+      const gap = mailGapMs(b.mode);
+      b.nextAt = Date.now() + gap;
+      it.status = 'waiting';
+      renderMailBatch();
+      const keep = await waitBatch(gap, b);
+      b.nextAt = 0;
+      if(!keep) break;
+    }
+    if(b.stopped || mailBatch !== b) break;
+    it.status = 'sending'; renderMailBatch();
+    try{
+      const d = await gasCall('sendGmail', { to:it.to, subject:b.subject, body:b.body }, 40000);
+      it.status = 'sent';
+      it.at = (String(d.sentAt||'').length > 11) ? String(d.sentAt).slice(11) : nowTime();
+      if(d.todayCount) setMailToday(d.todayCount);
+      runLog('메일 발송', it.to+' · '+mailSentCount(b)+'/'+b.items.length+'건 · '+(b.subject||'(제목 없음)'), true);
+    }catch(err){
+      it.status = 'fail'; it.err = String(err.message||'실패');
+      runLog('메일 발송', it.to+' · '+it.err, false);
+      if(/한도|quota|limit|넘었/i.test(it.err)){ b.stopped = true; b.stopReason = '오늘 발송 한도 도달'; break; }
+    }
+    renderMailBatch();
+  }
+  if(mailBatch === b){
+    b.running = false; b.nextAt = 0;
+    b.items.forEach(x=>{ if(x.status==='wait' || x.status==='waiting') x.status = 'skipped'; });
+    if(mailTickTimer){ clearInterval(mailTickTimer); mailTickTimer = null; }
+    renderMailBatch();
+    const done = mailSentCount(b), fail = b.items.filter(x=>x.status==='fail').length;
+    toast('발송 마무리 · 성공 '+done+'건'+(fail?' · 실패 '+fail+'건':'')+(b.stopped?' · 중지됨':''));
+  }
+}
+function waitBatch(ms, b){
+  return new Promise(resolve=>{
+    const end = Date.now() + ms;
+    const iv = setInterval(()=>{
+      if(b.stopped || mailBatch !== b){ clearInterval(iv); resolve(false); return; }
+      if(Date.now() >= end){ clearInterval(iv); resolve(true); }
+    }, 250);
+  });
+}
+function stopMailBatch(){
+  const b = mailBatch;
+  if(!b || !b.running) return;
+  b.stopped = true;
+  b.stopReason = b.stopReason || '사용자 중지';
+  runLog('메일 발송', '중지 · '+mailSentCount(b)+'/'+b.items.length+'건까지 발송', false);
+  toast('발송을 멈춥니다');
+  renderMailBatch();
+}
+function mailTick(){
+  const b = mailBatch;
+  if(!b || !b.running){ if(mailTickTimer){ clearInterval(mailTickTimer); mailTickTimer = null; } return; }
+  const el = document.getElementById('mBatchCd');
+  if(!el) return;
+  el.textContent = b.nextAt ? ('다음 발송까지 '+fmtGap(b.nextAt - Date.now())) : '발송 준비 중…';
+}
+function renderMailBatch(){
+  const box = document.getElementById('runMailProg');
+  if(!box) return;
+  const b = mailBatch;
+  if(!b){ box.innerHTML = ''; return; }
+  const total = b.items.length;
+  const sent = mailSentCount(b);
+  const fail = b.items.filter(x=>x.status==='fail').length;
+  const cur = b.items.filter(x=>x.status==='waiting' || x.status==='sending')[0];
+  const pct = Math.round(((sent+fail)/total)*100);
+  const head = b.running
+    ? '<b>'+sent+'/'+total+' 발송 완료</b><span class="cd" id="mBatchCd">'
+      + (b.nextAt ? '다음 발송까지 '+fmtGap(b.nextAt-Date.now()) : '발송 준비 중…') + '</span>'
+    : '<b>'+(b.stopped?'⏹ 중지됨':'✅ 발송 마무리')+'</b><span class="cd">성공 '+sent+'건'
+      + (fail?' · 실패 '+fail+'건':'') + (b.stopped && b.stopReason ? ' · '+esc(b.stopReason) : '') + '</span>';
+  const next = (b.running && cur)
+    ? '<div class="bnext">'+(cur.status==='sending' ? '지금 발송 중: ' : '다음: ')+esc(cur.to)+'</div>' : '';
+  const list = b.items.map((x,i)=>{
+    const st = x.status;
+    const mark = st==='sent'?'✅':(st==='fail'?'⚠️':(st==='waiting'?'⏳':(st==='sending'?'✉️':(st==='skipped'?'⏸':'•'))));
+    const cls = st==='sent'?'ok':(st==='fail'?'bad':((st==='waiting'||st==='sending')?'now':(st==='skipped'?'skip':'')));
+    const extra = st==='sent' ? (' · '+esc(x.at||''))
+      : (st==='fail' ? (' · '+esc(x.err||'실패'))
+      : (st==='skipped' ? ' · 건너뜀'
+      : (st==='waiting' ? ' · 대기' : (st==='sending' ? ' · 발송 중' : ''))));
+    return '<div class="bitem '+cls+'"><b>'+(i+1)+'</b><span>'+mark+' '+esc(x.to)+extra+'</span></div>';
+  }).join('');
+  box.innerHTML = '<div class="batchprog"><div class="bhead">'+head+'</div>'
+    + '<div class="batchbar"><i style="width:'+pct+'%"></i></div>' + next
+    + '<div class="batchlist">'+list+'</div>'
+    + '<div class="row" style="margin-top:8px">'
+    + (b.running ? '<button class="chip sm" data-mailstop type="button" style="color:#c0503f">⏹ 발송 중지</button>'
+                 : '<button class="chip sm ghost" data-mailclear type="button">닫기</button>')
+    + '<span class="hint" style="flex:1 1 160px">'+(b.running ? '이 화면을 닫으면 발송이 멈춥니다' : ('간격: '+(MAIL_MODES[b.mode]||MAIL_MODES.safe).label+' · 시작 '+esc(b.startedAt||'')))+'</span>'
+    + '</div></div>';
 }
 
 function renderRunLog(){
@@ -2740,6 +2979,10 @@ function renderRun(){
   if(tk && document.activeElement !== tk) tk.value = r.gasToken || '';
   const cfg = document.getElementById('gasCfg');
   if(cfg) cfg.hidden = !r.cfgOpen;
+  const mm = document.getElementById('runMailMode');
+  if(mm && r.mailMode) mm.value = r.mailMode;
+  renderMailCap();
+  renderMailBatch();
   const pres = document.getElementById('sheetPresets');
   if(pres){
     pres.innerHTML = SHEET_PRESETS.map(p=>
@@ -2784,6 +3027,22 @@ document.getElementById('runSheetAddBtn').addEventListener('click', ()=>{
 document.getElementById('runRowSend').addEventListener('click', ()=>{ runAppendRow().catch(()=>{}); });
 document.getElementById('runInbox').addEventListener('click', ()=>{ runInbox().catch(()=>{}); });
 document.getElementById('runMailSend').addEventListener('click', ()=>{ runSendMail().catch(()=>{}); });
+document.getElementById('runMailCapBtn').addEventListener('click', ()=>{ refreshMailCap(false).catch(()=>{}); });
+document.getElementById('runMailMode').addEventListener('change', ()=>{
+  const r = runState(); r.mailMode = mailModeKey(); save();
+});
+document.getElementById('runMailProg').addEventListener('click', e=>{
+  if(e.target.closest('[data-mailstop]')){ stopMailBatch(); return; }
+  if(e.target.closest('[data-mailclear]')){ if(mailBatch && !mailBatch.running){ mailBatch = null; renderMailBatch(); } }
+});
+/* 여러 명 발송 중에 창을 실수로 닫으면 남은 건이 멈추니 한 번 붙잡습니다 */
+window.addEventListener('beforeunload', e=>{
+  if(mailBatch && mailBatch.running){
+    e.preventDefault();
+    e.returnValue = '메일 발송이 진행 중입니다. 창을 닫으면 남은 발송이 멈춥니다.';
+    return e.returnValue;
+  }
+});
 
 /* 실행실 바로가기 (지휘실·회의실) */
 document.addEventListener('click', e=>{

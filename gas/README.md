@@ -28,6 +28,7 @@
 | `ping` | – | 연결 확인(실행 계정·시각) |
 | `listRecentGmail` | `limit`(기본 5, 최대 20) | 받은편지함 최근 N건(보낸이·제목·날짜·미리보기) |
 | `sendGmail` | `to`, `subject`, `body` | 실제 메일 발송(하루 40통 제한) |
+| `mailStatus` | – | 오늘 발송 통수·남은 한도(발송 안 함) |
 | `getSheetLatest` | `sheetId`, `tabName`(선택) | 헤더 1행 + 마지막 5행 |
 | `appendSheetRow` | `sheetId`, `tabName`(선택), `values[]` | 시트 맨 아래 행 추가 |
 | `listTabs` | `sheetId` | 탭 이름 목록 |
