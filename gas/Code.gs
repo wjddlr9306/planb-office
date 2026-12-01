@@ -177,13 +177,13 @@ function getSheetLatest_(p) {
   if (!lastRow || !lastCol) {
     return { ok: true, action: 'getSheetLatest', data: { spreadsheet: ss.getName(), tab: sh.getName(), header: [], rows: [], lastRow: 0 } };
   }
-  var header = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (v) { return String(v); });
+  var header = sh.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
   var from = Math.max(2, lastRow - 4);
   var rows = [];
   if (lastRow >= 2) {
-    var vals = sh.getRange(from, 1, lastRow - from + 1, lastCol).getValues();
+    var vals = sh.getRange(from, 1, lastRow - from + 1, lastCol).getDisplayValues();
     for (var i = 0; i < vals.length; i++) {
-      var row = vals[i].map(function (v) { return v instanceof Date ? Utilities.formatDate(v, CFG.TZ, 'yyyy-MM-dd') : String(v); });
+      var row = vals[i];
       var joined = row.join('').replace(/\s/g, '');
       if (joined) rows.push({ row: from + i, cells: row });
     }
@@ -206,10 +206,12 @@ function appendSheetRow_(p) {
   if (values.length > 30) throw new Error('한 행에는 30칸까지만 넣을 수 있습니다');
   var clean = [];
   for (var i = 0; i < values.length; i++) clean.push(values[i] == null ? '' : values[i]);
-  sh.appendRow(clean);
+  // appendRow 는 "12/02" 같은 값을 날짜로 바꿔버립니다. setValues 로 글자 그대로 넣습니다.
+  var startRow = sh.getLastRow() + 1;
+  sh.getRange(startRow, 1, 1, clean.length).setValues([clean]);
   return {
     ok: true,
     action: 'appendSheetRow',
-    data: { spreadsheet: ss.getName(), tab: sh.getName(), row: sh.getLastRow(), values: clean }
+    data: { spreadsheet: ss.getName(), tab: sh.getName(), row: startRow, values: clean }
   };
 }

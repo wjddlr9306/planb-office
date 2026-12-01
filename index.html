@@ -2763,14 +2763,14 @@ document.getElementById('gasCfgSave').addEventListener('click', ()=>{
 document.getElementById('sheetPresets').addEventListener('click', e=>{
   const b = e.target.closest('[data-preset]'); if(!b) return;
   const p = SHEET_PRESETS.filter(x=>x.key===b.dataset.preset)[0]; if(!p) return;
-  const r = runState(); r.sheetId = p.sheetId; r.tab = p.tab || ''; save(); renderRun();
+  const r = runState(); r.sheetId = p.sheetId; r.tab = p.tab || ''; r.sheet = null; save(); renderRun();
   toast(p.name+' 선택 · 최근 5행 보기');
 });
 document.getElementById('runSheetId').addEventListener('change', ()=>{
-  runState().sheetId = document.getElementById('runSheetId').value.trim(); save(); renderRun();
+  const r = runState(); r.sheetId = document.getElementById('runSheetId').value.trim(); r.sheet = null; save(); renderRun();
 });
 document.getElementById('runTab').addEventListener('change', ()=>{
-  runState().tab = document.getElementById('runTab').value.trim(); save();
+  const r = runState(); r.tab = document.getElementById('runTab').value.trim(); r.sheet = null; save();
 });
 document.getElementById('runTabs').addEventListener('click', ()=>{ runListTabs().catch(()=>{}); });
 document.getElementById('runSheetLatest').addEventListener('click', ()=>{ runSheetLatest().catch(()=>{}); });
