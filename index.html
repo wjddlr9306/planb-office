@@ -1100,7 +1100,7 @@ const DEFAULT_STATE = {
   keys:{ openai:'', gemini:'', anthropic:'' },
   models:{ mochi:'openai:gpt-4o-mini', mongsil:'openai:gpt-4o-mini', tori:'gemini:gemini-2.5-flash', coco:'openai:gpt-4o-mini', lulu:'gemini:gemini-2.5-flash', minseo:'gemini:gemini-2.5-flash' },
   usage:{ date:todayStr(), callsToday:0, callsTotal:0, tokToday:0, tokTotal:0 },
-  run:{ sheetId:'', tab:'', gasUrl:'', gasToken:'', log:[], mail:null, sheet:null, cfgOpen:false },
+  run:{ sheetId:'', tab:'', gasUrl:'', gasToken:'', log:[], mail:null, cfgOpen:false },
   seeded:false
 };
 let S = loadState();
@@ -1555,7 +1555,7 @@ async function runActMsg(id){
     m.actDone = summarizeResult(a.action, d);
     m.act = null; save(); renderChat();
     if(a.action==='getSheetLatest'){
-      r.sheet = { name:d.spreadsheet||'', tab:d.tab||'', header:d.header||[], rows:d.rows||[], at:nowTime() };
+      runSheetView = { name:d.spreadsheet||'', tab:d.tab||'', header:d.header||[], rows:d.rows||[], at:nowTime() };
       save(); renderSheetOut();
     }
     runLog(a.action==='sendGmail'?'메일 발송':(a.action==='appendSheetRow'?'시트 행 추가':(a.action==='listRecentGmail'?'받은편지함':'시트 조회')), m.actDone, true);
@@ -1599,7 +1599,7 @@ async function handleRunCommand(text){
     pushMsg({ role:'ai', who:'mochi', text:'시트 최근 5행을 확인합니다 → '+(p?p.name:'직접 지정한 시트')+(r.tab?(' · '+r.tab):''), ack:true });
     try{
       const d = await gasCall('getSheetLatest', { sheetId:r.sheetId, tabName:r.tab });
-      r.sheet = { name:d.spreadsheet||'', tab:d.tab||'', header:d.header||[], rows:d.rows||[], at:nowTime() };
+      runSheetView = { name:d.spreadsheet||'', tab:d.tab||'', header:d.header||[], rows:d.rows||[], at:nowTime() };
       save(); renderSheetOut();
       const head = (d.header||[]).slice(0,6).join(' | ');
       const lines = (d.rows||[]).map(x=>x.cells.slice(0,6).join(' | ')).join('\n');
@@ -2508,6 +2508,7 @@ const SHEET_PRESETS = [
   { key:'jejusot',   name:'제주솥님',       sheetId:'1-7KJ4V6DVyjm7fAwvqp0uF2OD0oDMELlVCqwoLY3Vmk', tab:'' }
 ];
 
+let runSheetView = null;   // 마지막으로 읽은 시트 내용(이 기기 메모리에만)
 function runState(){
   if(!S.run) S.run = Object.assign({}, DEFAULT_STATE.run);
   const r = S.run;
@@ -2585,7 +2586,7 @@ async function runSheetLatest(){
   if(out) out.innerHTML = '<div class="hint" style="text-align:left">불러오는 중…</div>';
   try{
     const d = await gasCall('getSheetLatest', { sheetId:r.sheetId, tabName:r.tab });
-    r.sheet = { name:d.spreadsheet||'', tab:d.tab||'', header:d.header||[], rows:d.rows||[], at:nowTime() };
+    runSheetView = { name:d.spreadsheet||'', tab:d.tab||'', header:d.header||[], rows:d.rows||[], at:nowTime() };
     save(); renderSheetOut();
     runLog('시트 조회', (d.spreadsheet||'')+' · '+(d.tab||'')+' · '+((d.rows||[]).length)+'행', true);
     return d;
@@ -2599,7 +2600,7 @@ async function runSheetLatest(){
 function renderSheetOut(){
   const out = document.getElementById('runSheetOut');
   if(!out) return;
-  const s = runState().sheet;
+  const s = runSheetView;
   if(!s){ out.innerHTML=''; return; }
   let cols = (s.header||[]).length;
   (s.rows||[]).forEach(x=>{ if(x && x.cells && x.cells.length > cols) cols = x.cells.length; });
@@ -2763,14 +2764,14 @@ document.getElementById('gasCfgSave').addEventListener('click', ()=>{
 document.getElementById('sheetPresets').addEventListener('click', e=>{
   const b = e.target.closest('[data-preset]'); if(!b) return;
   const p = SHEET_PRESETS.filter(x=>x.key===b.dataset.preset)[0]; if(!p) return;
-  const r = runState(); r.sheetId = p.sheetId; r.tab = p.tab || ''; r.sheet = null; save(); renderRun();
+  const r = runState(); r.sheetId = p.sheetId; r.tab = p.tab || ''; runSheetView = null; save(); renderRun();
   toast(p.name+' 선택 · 최근 5행 보기');
 });
 document.getElementById('runSheetId').addEventListener('change', ()=>{
-  const r = runState(); r.sheetId = document.getElementById('runSheetId').value.trim(); r.sheet = null; save(); renderRun();
+  const r = runState(); r.sheetId = document.getElementById('runSheetId').value.trim(); runSheetView = null; save(); renderRun();
 });
 document.getElementById('runTab').addEventListener('change', ()=>{
-  const r = runState(); r.tab = document.getElementById('runTab').value.trim(); r.sheet = null; save();
+  const r = runState(); r.tab = document.getElementById('runTab').value.trim(); runSheetView = null; save();
 });
 document.getElementById('runTabs').addEventListener('click', ()=>{ runListTabs().catch(()=>{}); });
 document.getElementById('runSheetLatest').addEventListener('click', ()=>{ runSheetLatest().catch(()=>{}); });
