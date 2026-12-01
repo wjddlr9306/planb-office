@@ -7,9 +7,10 @@
 - 프로젝트: `플랜비 비서실 실행 API` (Google Apps Script, 소유 `wjddlr9306@gmail.com`)
 - 프로젝트 ID: `1E-vxEnuwnh-XNhyWzGfFRcpvM350SBtU2kYRRmC5IsEBw2SErQz1vrnq`
 - 웹 앱 URL: `https://script.google.com/macros/s/AKfycbzWv3_zf0G5VU_jz7AqcC_vWycNtoM17nnyuSW_soTrK76lYiPVjPl4vwbWC1f3Tdjl/exec`
-- 버전: 6 (2026-12-02 05:22, 같은 URL 유지)
+- 버전: 7 (2026-12-02 05:38, 같은 URL 유지)
   - 1: 최초 배포 / 2: `sendGmail` 호출명 오타 수정 / 3: 시트 값은 화면 표시값(`getDisplayValues`)
   - 4~6: "최근 5행"을 **값이 있는 마지막 5행**(순번만 채워진 빈 줄 제외)으로 조회
+  - 7: `mailStatus`(오늘 발송 통수·남은 한도) 액션 추가 — 실행실 여러 명 시차 발송의 한도 표시용
 - 실행 계정: `wjddlr9306@gmail.com` (나)
 - 액세스 권한: 모든 사용자
 - 실행 토큰: `98m9RIQ2jcyGjqMdoiYY8n25` (`Code.gs`의 `CFG.TOKEN`)
