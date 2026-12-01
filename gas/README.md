@@ -1,0 +1,44 @@
+# 플랜비 비서실 실행 API (Google Apps Script)
+
+비서실 웹앱(`https://wjddlr9306.github.io/planb-office/`)이 **구글 시트 조회·행 추가**와 **지메일 발송**을 실제로 실행할 때 부르는 API입니다.
+
+## 배포 정보 (2026-12-02 배포)
+
+- 프로젝트: `플랜비 비서실 실행 API` (Google Apps Script, 소유 `wjddlr9306@gmail.com`)
+- 프로젝트 ID: `1E-vxEnuwnh-XNhyWzGfFRcpvM350SBtU2kYRRmC5IsEBw2SErQz1vrnq`
+- 웹 앱 URL: `https://script.google.com/macros/s/AKfycbzWv3_zf0G5VU_jz7AqcC_vWycNtoM17nnyuSW_soTrK76lYiPVjPl4vwbWC1f3Tdjl/exec`
+- 실행 계정: `wjddlr9306@gmail.com` (나)
+- 액세스 권한: 모든 사용자
+- 실행 토큰: `98m9RIQ2jcyGjqMdoiYY8n25` (`Code.gs`의 `CFG.TOKEN`)
+- 보조 검증: 비서실 접속 비밀번호 `1025` (`pin` 파라미터)
+
+## 요청 형식
+
+`GET` 또는 `POST`. POST는 `Content-Type: text/plain`으로 JSON 본문을 보냅니다(CORS 프리플라이트 회피).
+
+```json
+{ "action": "ping", "token": "98m9RIQ2jcyGjqMdoiYY8n25" }
+```
+
+| action | 파라미터 | 하는 일 |
+|---|---|---|
+| `ping` | – | 연결 확인(실행 계정·시각) |
+| `listRecentGmail` | `limit`(기본 5, 최대 20) | 받은편지함 최근 N건(보낸이·제목·날짜·미리보기) |
+| `sendGmail` | `to`, `subject`, `body` | 실제 메일 발송(하루 40통 제한) |
+| `getSheetLatest` | `sheetId`, `tabName`(선택) | 헤더 1행 + 마지막 5행 |
+| `appendSheetRow` | `sheetId`, `tabName`(선택), `values[]` | 시트 맨 아래 행 추가 |
+| `listTabs` | `sheetId` | 탭 이름 목록 |
+
+응답은 항상 JSON: `{ "ok": true, "action": "...", "data": {...} }` 또는 `{ "ok": false, "error": "..." }`.
+
+## 원칙
+
+- **금액·단가·예산은 서버가 만들지 않습니다.** 앱이 보낸 값만 기록합니다.
+- 발송은 하루 40통(`CFG.DAILY_MAIL_CAP`)까지. `Script Properties`의 `mail_YYYYMMDD`에 카운트합니다.
+
+## 고칠 때
+
+1. `script.google.com` → `플랜비 비서실 실행 API` → `Code.gs` 수정
+2. `배포` → `배포 관리` → 연필(수정) → `버전: 새 버전` → `배포`
+   - URL은 그대로 유지됩니다(같은 배포 ID에 새 버전).
+3. 앱의 `실행실` 탭 → `🔌 연결 확인`으로 확인

@@ -70,7 +70,7 @@
     background:rgba(255,252,246,.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
     border-bottom:1px solid var(--line); box-shadow:0 6px 14px rgba(160,120,70,.05);
   }
-  @media(min-width:720px){ .tabs{grid-template-columns:repeat(7,1fr)} }
+  @media(min-width:720px){ .tabs{grid-template-columns:repeat(8,1fr)} }
   .tab{
     display:flex; align-items:center; justify-content:center; gap:4px; padding:10px 2px;
     border-radius:13px; border:1px solid var(--line); background:#fffdf9; color:var(--ink2);
@@ -445,6 +445,34 @@
   .syncchip.wait{background:#fff8e6; border-color:#f2e0b8; color:#a9741c; border-style:solid}
   .adminline{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px}
   .bossbrief{border:1px dashed #e2cbaa; background:#fffaf1; border-radius:14px; padding:11px 12px; margin-top:10px; font-size:12px; line-height:1.7; color:#6d5433; white-space:pre-wrap}
+
+  /* ===== 실행실 (구글 시트 · 지메일 실실행) ===== */
+  .gasstat{
+    display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; padding:6px 10px;
+    border-radius:999px; background:#f6efe5; color:#a08a76; line-height:1.2;
+  }
+  .gasstat.ok{background:#e7f7ee; color:#248a5b}
+  .gasstat.err{background:#fdeceb; color:#c0503f}
+  .gasstat.wait{background:#fff8e6; color:#a9741c}
+  .runout{margin-top:10px}
+  .sheettable{width:100%; border-collapse:collapse; font-size:11px; margin-top:8px; display:block; overflow-x:auto; white-space:nowrap}
+  .sheettable th,.sheettable td{border:1px solid var(--line); padding:5px 7px; text-align:left; background:#fffdf9}
+  .sheettable th{background:#f8f0e3; font-weight:800; color:#7a5a35}
+  .sheettable td.rn{color:var(--muted); font-weight:700; background:#fbf6ee}
+  .mailitem{border:1px solid var(--line); border-radius:12px; padding:9px 11px; margin-top:7px; background:#fff}
+  .mailitem b{display:block; font-size:12.5px; margin-bottom:2px; word-break:break-word}
+  .mailitem .mfrom{font-size:10.5px; color:var(--muted); font-weight:700; word-break:break-word}
+  .mailitem .msnip{font-size:11.5px; color:var(--ink2); margin-top:4px; line-height:1.5; word-break:break-word}
+  .runlog{font-size:11.5px; line-height:1.7; color:var(--ink2)}
+  .runlog .ln{display:flex; gap:6px; padding:3px 0; border-bottom:1px dashed #f1e6d6}
+  .runlog .ln:last-child{border-bottom:0}
+  .runlog .ln .t{color:var(--muted); font-weight:700; flex:0 0 auto}
+  .runlog .ln.bad{color:#c0503f}
+  .actcard{margin-top:7px; border:1px solid #f0d6a4; background:linear-gradient(180deg,#fffaf0,#fff3dc); border-radius:13px; padding:10px 11px}
+  .actcard .at{font-size:11px; font-weight:800; color:#8a5a1c; margin-bottom:4px}
+  .actcard .ab{font-size:12px; color:#5c4526; line-height:1.55; white-space:pre-wrap; word-break:break-word}
+  .actcard .row{margin-top:7px}
+  .actdone{font-size:11px; font-weight:800; color:#1f9a63; margin-top:6px}
 </style>
 </head>
 <body class="motion">
@@ -486,6 +514,7 @@
     <button class="tab" data-tab="meet"><span class="em">💬</span>회의실</button>
     <button class="tab" data-tab="work"><span class="em">📋</span>작업실</button>
     <button class="tab" data-tab="command"><span class="em">🎯</span>지휘실</button>
+    <button class="tab" data-tab="run"><span class="em">⚙️</span>실행실</button>
     <button class="tab" data-tab="staff"><span class="em">📊</span>비서현황</button>
     <button class="tab" data-tab="api"><span class="em">⚡</span>AI한도</button>
     <button class="tab" data-tab="memo"><span class="em">📝</span>메모</button>
@@ -607,6 +636,11 @@
         <button class="chip sm" data-mention="@루루">@루루</button>
         <button class="chip sm" data-mention="@민서">@민서</button>
       </div>
+      <div class="row" style="margin-top:6px">
+        <button class="chip sm ghost" data-runquick="inbox" type="button">⚡ 최근 메일</button>
+        <button class="chip sm ghost" data-runquick="sheet" type="button">📄 시트 최근 5행</button>
+        <button class="chip sm ghost" data-runquick="mail" type="button">✉️ 메일 보내기</button>
+      </div>
       <div class="inputrow">
         <textarea id="msgInput" rows="1" placeholder="지시를 입력하세요. 예) 이번 주 리뷰어 모집 메일 30건 준비해줘"></textarea>
         <button class="send" id="sendBtn">전송</button>
@@ -679,6 +713,18 @@
     </div>
 
     <div class="card" style="margin-top:12px">
+      <div class="sec-title" style="margin:0 0 6px">⚙️ 실행실 <span class="hint">실제로 실행되는 일</span></div>
+      <div class="row">
+        <button class="chip sm" data-runquick="inbox" type="button">📥 최근 메일 5건</button>
+        <button class="chip sm" data-runquick="sheet" type="button">📄 시트 최근 5행</button>
+        <button class="chip sm" data-runquick="mail" type="button">✉️ 메일 보내기</button>
+      </div>
+      <div class="hint" style="text-align:left;margin-top:8px;font-size:11px;color:var(--muted);font-weight:700;line-height:1.6">
+        구글 시트 조회·행 추가와 지메일 발송을 비서실에서 바로 실행합니다. 누르면 실행실로 이동합니다.
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
       <div class="sec-title" style="margin:0 0 6px">전체 지시 → 자동 분배 <span class="hint">모찌가 담당·우선순위를 나눔</span></div>
       <textarea class="notein" id="cmdBrief" rows="3" placeholder="예) 이번 주 배너 3종 디자인, 광고주 제안서 10곳, 카톡 소식 3건, 신규 DB 명단 정리, 매장 현장 촬영 2건"></textarea>
       <div class="row" style="margin-top:8px">
@@ -707,6 +753,81 @@
 
     <div class="adminline" style="justify-content:center;margin:16px 0 4px">
       <button class="btn ghost small" data-openset="1" type="button">🔧 실시간 공유 설정(관리자)</button>
+    </div>
+  </section>
+
+  <!-- ============ 8. 실행실 (구글 시트 · 지메일 실실행) ============ -->
+  <section class="view" id="view-run">
+    <div class="hero" style="padding:15px 16px">
+      <span class="pill">⚙️ 실행실 · 구글 시트 · 지메일</span>
+      <h2 style="font-size:17px;margin:9px 0 4px">비서가 실제로 시트를 읽고, 행을 넣고, 메일을 보냅니다</h2>
+      <p>플랜비 비서실 실행 API(Apps Script)로 바로 실행합니다. 광고비·단가·예산은 만들지도 적지도 않습니다.</p>
+      <div class="row mt">
+        <span class="gasstat" id="gasStat">⚪ 연결 확인 전</span>
+        <button class="chip sm" id="gasPing" type="button">🔌 연결 확인</button>
+        <button class="chip sm ghost" id="gasCfgBtn" type="button">⚙️ 주소·토큰</button>
+      </div>
+      <div id="gasCfg" hidden style="margin-top:10px">
+        <div class="formgrid">
+          <input type="text" id="gasUrl" placeholder="웹 앱 URL (https://script.google.com/macros/s/.../exec)">
+          <input type="text" id="gasToken" placeholder="실행 토큰">
+        </div>
+        <div class="row" style="margin-top:8px;justify-content:flex-end">
+          <button class="btn small" id="gasCfgSave" type="button">저장</button>
+        </div>
+        <div class="hint" style="text-align:left;margin-top:6px">바꿔야 할 때만 수정하세요. 기본값은 팀 공용 설정입니다.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="sec-title" style="margin:0 0 6px">📄 구글 시트 <span class="hint">최근 5행 조회 · 행 추가</span></div>
+      <div class="row" id="sheetPresets"></div>
+      <div class="formgrid">
+        <input type="text" id="runSheetId" placeholder="시트 ID (docs.google.com/spreadsheets/d/여기)" autocomplete="off">
+        <div class="two">
+          <input type="text" id="runTab" placeholder="탭 이름 (비우면 첫 탭)" autocomplete="off">
+          <button class="btn small ghost" id="runTabs" type="button">🗂 탭 목록</button>
+        </div>
+      </div>
+      <div class="row mt">
+        <button class="btn small" id="runSheetLatest" type="button">📄 최근 5행 보기</button>
+        <button class="btn small ghost" id="runSheetAddBtn" type="button">＋ 행 추가</button>
+      </div>
+      <div id="runSheetAddBox" hidden style="margin-top:10px">
+        <input type="text" id="runRowVals" placeholder="값을 쉼표로: 예) 18, 12/02, 홍길동, 010-0000-0000, 서울" autocomplete="off">
+        <div class="row" style="margin-top:8px;justify-content:flex-end">
+          <button class="btn small" id="runRowSend" type="button">시트 맨 아래에 추가</button>
+        </div>
+        <div class="hint" style="text-align:left;margin-top:6px">순번이 미리 채워진 시트는 순번까지 함께 넣으세요. 광고비·단가·예산은 넣지 않습니다.</div>
+      </div>
+      <div class="runout" id="runSheetOut"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="sec-title" style="margin:0 0 6px">✉️ 지메일 <span class="hint">받은편지함 확인 · 실제 발송</span></div>
+      <div class="row">
+        <button class="btn small" id="runInbox" type="button">📥 최근 메일 5건</button>
+      </div>
+      <div class="runout" id="runInboxOut"></div>
+      <div class="formgrid">
+        <input type="text" id="runMailTo" placeholder="받는사람 메일 주소" autocomplete="off">
+        <input type="text" id="runMailSubject" placeholder="제목" autocomplete="off">
+        <textarea class="notein" id="runMailBody" rows="4" placeholder="본문"></textarea>
+      </div>
+      <div class="row" style="margin-top:8px;justify-content:flex-end">
+        <button class="btn small" id="runMailSend" type="button">✉️ 메일 발송</button>
+      </div>
+      <div class="hint" style="text-align:left;margin-top:6px">발송 전 한 번 더 확인합니다. 하루 최대 40통까지 발송됩니다.</div>
+      <div class="runout" id="runMailOut"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="sec-title" style="margin:0 0 6px">🧾 실행 로그 <span class="hint">이 기기에 저장</span></div>
+      <div class="runlog" id="runLogBox"></div>
+    </div>
+
+    <div class="hint" style="text-align:center;margin:14px 0 4px;font-size:11px;color:var(--muted);font-weight:700;line-height:1.7">
+      회의실에서 “/메일 주소 | 제목 | 본문”, “/시트”, “/받은편지함”으로도 바로 실행할 수 있어요.
     </div>
   </section>
 
@@ -912,6 +1033,13 @@ const CONFIG = {
     databaseURL: 'https://planb-office-c2c7b-default-rtdb.firebaseio.com',
     path: 'team_1025',
     auth: ''
+  },
+
+  /* 실실행 API: 구글 Apps Script 웹 앱 (wjddlr9306@gmail.com 계정으로 실행)
+     시트 조회/행 추가·지메일 발송을 이 URL로 직접 실행합니다. */
+  GAS: {
+    url: 'https://script.google.com/macros/s/AKfycbzWv3_zf0G5VU_jz7AqcC_vWycNtoM17nnyuSW_soTrK76lYiPVjPl4vwbWC1f3Tdjl/exec',
+    token: '98m9RIQ2jcyGjqMdoiYY8n25'
   }
 };
 
@@ -972,6 +1100,7 @@ const DEFAULT_STATE = {
   keys:{ openai:'', gemini:'', anthropic:'' },
   models:{ mochi:'openai:gpt-4o-mini', mongsil:'openai:gpt-4o-mini', tori:'gemini:gemini-2.5-flash', coco:'openai:gpt-4o-mini', lulu:'gemini:gemini-2.5-flash', minseo:'gemini:gemini-2.5-flash' },
   usage:{ date:todayStr(), callsToday:0, callsTotal:0, tokToday:0, tokTotal:0 },
+  run:{ sheetId:'', tab:'', gasUrl:'', gasToken:'', log:[], mail:null, sheet:null, cfgOpen:false },
   seeded:false
 };
 let S = loadState();
@@ -986,6 +1115,8 @@ function loadState(){
     st.keys = Object.assign({openai:'',gemini:'',anthropic:''}, raw.keys||{});
     st.models = Object.assign({}, DEFAULT_STATE.models, raw.models||{});
     st.usage = Object.assign({}, DEFAULT_STATE.usage, raw.usage||{});
+    st.run = Object.assign({}, DEFAULT_STATE.run, raw.run||{});
+    if(!Array.isArray(st.run.log)) st.run.log = [];
     if(!Array.isArray(st.tasks)) st.tasks = [];
     if(!Array.isArray(st.notes)) st.notes = [];
     if(!ROOMS[st.room]) st.room = 'grand';
@@ -1231,7 +1362,7 @@ function seed(){
   S.seeded = true; save();
 }
 
-const TAB_IDS = ['map','meet','work','command','staff','api','memo'];
+const TAB_IDS = ['map','meet','work','command','run','staff','api','memo'];
 function go(tab, noHash){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   const el = document.getElementById('view-'+tab);
@@ -1243,6 +1374,7 @@ function go(tab, noHash){
   if(tab==='api') renderApi();
   if(tab==='work') renderTasks();
   if(tab==='command') renderCmd();
+  if(tab==='run') renderRun();
   if(tab==='memo') renderNotes();
   if(tab==='meet'){ renderChat(); setTimeout(scrollChat,30); }
   const bar = document.getElementById('bulkBar');
@@ -1326,6 +1458,7 @@ function msgHTML(m){
     + '<div class="msgbody"><div class="who">'+s.name+' '+s.role+' <span class="time">'+time+'</span></div>'
     + '<div class="bubble">'+esc(withMe(m.text))+'</div>'
     + (m.demo ? '<div class="demo-note">· 데모 모드 응답 — AI한도에서 API 키를 등록하면 실제 AI가 답합니다</div>' : '')
+    + (((m.act || m.actDone)) ? actCardHTML(m) : '')
     + (m.ack ? '' : '<div class="acts"><button data-totask="'+esc(m.id)+'">📋 작업실에 등록</button></div>')
     + '</div></div>';
 }
@@ -1343,8 +1476,157 @@ function attachMsgActions(){
       if(document.getElementById('view-work').classList.contains('active')) renderTasks();
     });
   });
+  chatEl.querySelectorAll('[data-doact]').forEach(b=>{
+    b.addEventListener('click', ()=>{ runActMsg(b.dataset.doact); });
+  });
+  chatEl.querySelectorAll('[data-noact]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const list = S.chats[S.room]||[];
+      const m = list.find(x=>x.id===b.dataset.noact);
+      if(!m) return;
+      m.act = null; m.actDone = '취소함';
+      save(); renderChat(); toast('실행을 취소했어요');
+    });
+  });
 }
 function scrollChat(){ if(chatEl) chatEl.scrollTop = chatEl.scrollHeight; }
+
+/* ---------- 비서 답변의 실행 지시(액션) 카드 ---------- */
+function extractAction(text){
+  const src = String(text||'');
+  const m = src.match(/\[ACTION\]([\s\S]*?)\[\/ACTION\]/i);
+  if(!m) return { text: src, act: null };
+  let act = null;
+  try{ act = JSON.parse(String(m[1]||'').trim()); }catch(e){ act = null; }
+  return { text: src.replace(m[0], '').replace(/\n{3,}/g,'\n\n').trim(), act: act };
+}
+const ACT_LABEL = { sendGmail:'✉️ 메일 발송', getSheetLatest:'📄 시트 최근 5행', listRecentGmail:'📥 받은편지함 5건', appendSheetRow:'＋ 시트 행 추가' };
+function actCardHTML(m){
+  const a = m.act || {};
+  const label = ACT_LABEL[a.action] || ('⚙️ '+String(a.action||'실행'));
+  let detail = '';
+  if(a.action==='sendGmail') detail = '받는사람: '+(a.to||'')+'\n제목: '+(a.subject||'(제목 없음)')+'\n\n'+String(a.body||'').slice(0,600);
+  else if(a.action==='appendSheetRow') detail = '값: '+((a.values||[]).join('  |  '));
+  else if(a.action==='getSheetLatest') detail = '탭: '+(a.tabName || runState().tab || '첫 탭');
+  else if(a.action==='listRecentGmail') detail = '받은편지함 최근 5건';
+  if(m.actDone){
+    return '<div class="actcard"><div class="at">'+label+'</div>'
+      + (detail ? '<div class="ab">'+esc(detail)+'</div>' : '')
+      + '<div class="actdone">'+((m.actDone==='취소함')?'⚪ ':'✅ ')+esc(m.actDone)+'</div></div>';
+  }
+  return '<div class="actcard"><div class="at">'+label+' · 실행할까요?</div>'
+    + (detail ? '<div class="ab">'+esc(detail)+'</div>' : '')
+    + '<div class="row"><button class="btn small" data-doact="'+esc(m.id)+'" type="button">▶ 실행</button>'
+    + '<button class="btn ghost small" data-noact="'+esc(m.id)+'" type="button">취소</button></div></div>';
+}
+function summarizeResult(action, d){
+  if(action==='sendGmail') return '발송 완료 · '+(d.to||'')+' · '+(d.sentAt||'');
+  if(action==='appendSheetRow') return '추가 완료 · '+(d.tab||'')+' '+(d.row||'')+'행';
+  if(action==='listRecentGmail') return ((d.items||[]).length)+'건 확인';
+  if(action==='getSheetLatest') return (d.tab||'')+' · '+((d.rows||[]).length)+'행 확인 (실행실 탭에서 표로 보기)';
+  return '완료';
+}
+async function runActMsg(id){
+  const list = S.chats[S.room]||[];
+  const m = list.find(x=>x.id===id);
+  if(!m || !m.act) return;
+  const a = m.act;
+  const r = runState();
+  const payload = {};
+  if(a.action==='sendGmail'){
+    if(!a.to || String(a.to).indexOf('@') < 0){ toast('받는사람 주소가 없어 실행할 수 없어요'); return; }
+    if(!confirm('실제로 메일을 보냅니다.\n\n받는사람: '+a.to+'\n제목: '+(a.subject||'(제목 없음)')+'\n\n보낼까요?')) return;
+    payload.to = a.to; payload.subject = a.subject||''; payload.body = a.body||'';
+  } else if(a.action==='getSheetLatest'){
+    payload.sheetId = a.sheetId || r.sheetId; payload.tabName = a.tabName || r.tab;
+  } else if(a.action==='listRecentGmail'){
+    payload.limit = 5;
+  } else if(a.action==='appendSheetRow'){
+    payload.sheetId = a.sheetId || r.sheetId; payload.tabName = a.tabName || r.tab;
+    payload.values = a.values || [];
+    if(!payload.values.length){ toast('추가할 값이 없어 실행할 수 없어요'); return; }
+    if(!confirm('시트 맨 아래에 이 값을 추가할까요?\n\n'+payload.values.join('  |  '))) return;
+  } else {
+    toast('지원하지 않는 실행입니다');
+    return;
+  }
+  try{
+    const d = await gasCall(a.action, payload);
+    m.actDone = summarizeResult(a.action, d);
+    m.act = null; save(); renderChat();
+    if(a.action==='getSheetLatest'){
+      r.sheet = { name:d.spreadsheet||'', tab:d.tab||'', header:d.header||[], rows:d.rows||[], at:nowTime() };
+      save(); renderSheetOut();
+    }
+    runLog(a.action==='sendGmail'?'메일 발송':(a.action==='appendSheetRow'?'시트 행 추가':(a.action==='listRecentGmail'?'받은편지함':'시트 조회')), m.actDone, true);
+    toast('실행 완료 ✅');
+  }catch(err){
+    m.actDone = '실패: '+(err.message||'');
+    save(); renderChat();
+    runLog('실행', err.message||'실패', false);
+    toast('실행 실패: '+(err.message||''));
+  }
+}
+
+/* ---------- 회의실 명령어 실행 (/메일 · /시트 · /받은편지함) ---------- */
+async function handleRunCommand(text){
+  const t = String(text||'').trim();
+  let m = t.match(/^\/(?:메일|mail)\s+([^\s|]+)\s*\|\s*([^|]*)\|\s*([\s\S]*)$/i);
+  if(m){
+    const to = m[1].trim(), subject = m[2].trim(), body = m[3].trim();
+    if(to.indexOf('@') < 0 || !body){
+      pushMsg({ role:'ai', who:'mochi', text:'형식이 맞지 않아요. “/메일 주소 | 제목 | 본문”으로 보내 주세요.' });
+      return;
+    }
+    if(!confirm('메일을 보낼까요?\n\n받는사람: '+to+'\n제목: '+(subject||'(제목 없음)'))){
+      pushMsg({ role:'ai', who:'mochi', text:'메일 발송을 취소했어요.' });
+      return;
+    }
+    pushMsg({ role:'ai', who:'mochi', text:'메일 발송을 시작합니다 → '+to, ack:true });
+    try{
+      const d = await gasCall('sendGmail', { to:to, subject:subject, body:body });
+      pushMsg({ role:'ai', who:'mochi', text:'메일 발송 완료 ✅\n받는사람: '+(d.to||to)+'\n제목: '+(d.subject||subject)+'\n시각: '+(d.sentAt||'')+(d.todayCount?('\n오늘 발송 '+d.todayCount+'통'):'') });
+      runLog('메일 발송', (d.to||to)+' · '+(d.subject||subject||''), true);
+    }catch(err){
+      pushMsg({ role:'ai', who:'mochi', text:'메일 발송 실패 ⚠️ '+(err.message||'') });
+      runLog('메일 발송', err.message||'실패', false);
+    }
+    return;
+  }
+  if(/^\/(?:시트|sheet)/i.test(t)){
+    const r = runState();
+    const p = currentPreset();
+    pushMsg({ role:'ai', who:'mochi', text:'시트 최근 5행을 확인합니다 → '+(p?p.name:'직접 지정한 시트')+(r.tab?(' · '+r.tab):''), ack:true });
+    try{
+      const d = await gasCall('getSheetLatest', { sheetId:r.sheetId, tabName:r.tab });
+      r.sheet = { name:d.spreadsheet||'', tab:d.tab||'', header:d.header||[], rows:d.rows||[], at:nowTime() };
+      save(); renderSheetOut();
+      const head = (d.header||[]).slice(0,6).join(' | ');
+      const lines = (d.rows||[]).map(x=>x.cells.slice(0,6).join(' | ')).join('\n');
+      pushMsg({ role:'ai', who:'mochi', text:'📄 '+(d.spreadsheet||'')+' · '+(d.tab||'')+'\n헤더: '+head+'\n\n'+(lines||'데이터 행이 없습니다') });
+      runLog('시트 조회', (d.tab||'')+' · '+((d.rows||[]).length)+'행', true);
+    }catch(err){
+      pushMsg({ role:'ai', who:'mochi', text:'시트 조회 실패 ⚠️ '+(err.message||'') });
+      runLog('시트 조회', err.message||'실패', false);
+    }
+    return;
+  }
+  if(/^\/(?:받은편지함|인박스|inbox)/i.test(t)){
+    pushMsg({ role:'ai', who:'mochi', text:'받은편지함 최근 5건을 확인합니다.', ack:true });
+    try{
+      const d = await gasCall('listRecentGmail', { limit:5 });
+      const items = d.items||[];
+      const lines = items.map((x,i)=>(i+1)+'. '+x.subject+'\n   '+x.from+' · '+x.date).join('\n');
+      pushMsg({ role:'ai', who:'mochi', text:'📥 최근 메일 '+items.length+'건\n\n'+(lines||'받은편지함이 비어 있습니다') });
+      runLog('받은편지함', items.length+'건', true);
+    }catch(err){
+      pushMsg({ role:'ai', who:'mochi', text:'메일 조회 실패 ⚠️ '+(err.message||'') });
+      runLog('받은편지함', err.message||'실패', false);
+    }
+    return;
+  }
+  pushMsg({ role:'ai', who:'mochi', text:'사용법\n/메일 주소 | 제목 | 본문 → 실제 발송\n/시트 → 선택한 시트 최근 5행\n/받은편지함 → 최근 메일 5건' });
+}
 
 /* ---------- 회의실 공지 ---------- */
 function renderNotice(room){
@@ -1535,6 +1817,13 @@ async function callAI(sel, system, userText){
   return null;
 }
 
+const ACTION_RULE = '\n\n[실행 지시] 사용자가 시트 조회·시트 행 추가·메일 발송·받은편지함 확인을 시키면, 답변 맨 끝에 아래 형식의 줄을 정확히 하나만 덧붙인다(그 외에는 절대 붙이지 않는다). 값은 사용자가 말한 것만 쓰고 지어내지 않는다.\n'
+  + '[ACTION]{"action":"getSheetLatest","tabName":""}[/ACTION]\n'
+  + '[ACTION]{"action":"listRecentGmail"}[/ACTION]\n'
+  + '[ACTION]{"action":"sendGmail","to":"","subject":"","body":""}[/ACTION]\n'
+  + '[ACTION]{"action":"appendSheetRow","values":["",""]}[/ACTION]\n'
+  + '금액·단가·예산은 절대 만들지 않는다.';
+
 async function respond(whoId, text, delay){
   await sleep(delay||0);
   const tEl = typingEl(whoId);
@@ -1548,7 +1837,7 @@ async function respond(whoId, text, delay){
   if(p!=='demo' && hasKey(p)){
     const tEl2 = typingEl(whoId);
     try{
-      answer = await callAI(sel, withMe(SEC[whoId].persona) + '\n\n공통 배경: (주)플랜비컴퍼니는 마케팅 회사이고 체험단 플랫폼 플랜비픽(planbpick.kr)을 운영한다. 지금 1순위는 리뷰어 모집과 광고주 영업이다. 대화 상대는 플랜비컴퍼니 임직원 '+myName()+'님이다. 짧고 실행 중심인 답을 원한다.', text);
+      answer = await callAI(sel, withMe(SEC[whoId].persona) + '\n\n공통 배경: (주)플랜비컴퍼니는 마케팅 회사이고 체험단 플랫폼 플랜비픽(planbpick.kr)을 운영한다. 지금 1순위는 리뷰어 모집과 광고주 영업이다. 대화 상대는 플랜비컴퍼니 임직원 '+myName()+'님이다. 짧고 실행 중심인 답을 원한다.' + ACTION_RULE, text);
       usedAI = !!answer;
     }catch(err){
       answer = null;
@@ -1560,7 +1849,8 @@ async function respond(whoId, text, delay){
     }
   }
   if(!answer){ await sleep(500); answer = demoAnswer(whoId, text); }
-  pushMsg({ role:'ai', who:whoId, text:answer, demo:!usedAI });
+  const parsed = extractAction(answer);
+  pushMsg({ role:'ai', who:whoId, text:parsed.text, demo:!usedAI, act:parsed.act });
   if(document.getElementById('view-api').classList.contains('active')) renderApi();
 }
 
@@ -1570,6 +1860,12 @@ async function send(){
   const inp = document.getElementById('msgInput');
   const text = inp.value.trim();
   if(!text){ inp.focus(); return; }
+  if(text.charAt(0)==='/' && /^\/(메일|mail|시트|sheet|받은편지함|인박스|inbox)/i.test(text)){
+    pushMsg({ role:'user', who:'master', text });
+    inp.value=''; inp.style.height='auto';
+    handleRunCommand(text);
+    return;
+  }
   sending = true;
   document.getElementById('sendBtn').disabled = true;
   pushMsg({ role:'user', who:'master', text });
@@ -2200,6 +2496,307 @@ document.getElementById('fbPullBtn').addEventListener('click', async ()=>{
 });
 
 /* =========================================================
+   실행실 — 구글 시트 · 지메일 실실행 (Apps Script 웹 앱)
+   ========================================================= */
+const SHEET_PRESETS = [
+  { key:'pizza',     name:'피자프랜차이즈', sheetId:'1G2IjjCBryRBko6OTkUknB1rYN2_5Sr7t5PERalG34oU', tab:'26년11월DB' },
+  { key:'seomun',    name:'서문닭강정',     sheetId:'1j8z6Zwko8dbYPsDm91Vy4euXb1ZFgQa9U6_EhZVofsI', tab:'DB현황' },
+  { key:'j1988',     name:'1988진동태탕',   sheetId:'1wyio_3BrgU3OkH9uR_i-yAJNnC4TOa10VFWsmwb9Nws', tab:'26년8월DB' },
+  { key:'daepachon', name:'대파촌',         sheetId:'1kdGKL6FjBdwOppAeNt_WVkJe0B8a0iXaQKoLW86jmLc', tab:'' },
+  { key:'kkaebok',   name:'깨복이',         sheetId:'1K-EheGy6z7nYhqIbsPbM9WRZi9bMwYQqJ6Z9ckrbg_Y', tab:'DB현황' },
+  { key:'myeongin',  name:'명인갈비',       sheetId:'1idpBMTDXdBCVsP3UHDC-dqVGCtZQYfDQPS83UcGvFYs', tab:'DB현황' },
+  { key:'jejusot',   name:'제주솥님',       sheetId:'1-7KJ4V6DVyjm7fAwvqp0uF2OD0oDMELlVCqwoLY3Vmk', tab:'' }
+];
+
+function runState(){
+  if(!S.run) S.run = Object.assign({}, DEFAULT_STATE.run);
+  const r = S.run;
+  if(!r.gasUrl) r.gasUrl = CONFIG.GAS.url;
+  if(!r.gasToken) r.gasToken = CONFIG.GAS.token;
+  if(!Array.isArray(r.log)) r.log = [];
+  if(!r.sheetId){ r.sheetId = SHEET_PRESETS[0].sheetId; r.tab = SHEET_PRESETS[0].tab; }
+  return r;
+}
+function currentPreset(){
+  const r = runState();
+  return SHEET_PRESETS.filter(p=>p.sheetId===r.sheetId)[0] || null;
+}
+function gasCall(action, payload, timeoutMs){
+  const r = runState();
+  const url = String(r.gasUrl||'').trim();
+  const token = String(r.gasToken||'').trim();
+  if(!url) return Promise.reject(new Error('실행 API 주소가 없습니다'));
+  const body = Object.assign({ action:action, token:token }, payload||{});
+  const qs = new URLSearchParams();
+  Object.keys(body).forEach(k=>{
+    const v = body[k];
+    if(v===undefined || v===null || v==='') return;
+    qs.set(k, (typeof v === 'object') ? JSON.stringify(v) : String(v));
+  });
+  const full = url + (url.indexOf('?')>=0?'&':'?') + qs.toString();
+  const useGet = full.length <= 3000;   // 길면 POST(text/plain — CORS 프리플라이트 없음)
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, timeoutMs||20000) : null;
+  const opt = useGet
+    ? { method:'GET', redirect:'follow' }
+    : { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body) };
+  if(ctrl) opt.signal = ctrl.signal;
+  return fetch(useGet ? full : url, opt)
+    .then(res=>res.text().then(text=>{
+      if(timer) clearTimeout(timer);
+      let j = null;
+      try{ j = JSON.parse(text); }catch(e){ throw new Error('응답을 해석하지 못했습니다 (HTTP '+res.status+')'); }
+      if(!j || j.ok !== true) throw new Error((j && j.error) || '실행 실패');
+      return j.data || {};
+    }))
+    .catch(err=>{
+      if(timer) clearTimeout(timer);
+      throw (err && err.name === 'AbortError') ? new Error('시간 초과 — 잠시 뒤 다시 시도해 주세요') : err;
+    });
+}
+function runLog(kind, text, ok){
+  const r = runState();
+  r.log.unshift({ at:nowTime(), kind:String(kind||''), text:String(text||''), ok: ok!==false });
+  r.log = r.log.slice(0, 15);
+  save();
+  renderRunLog();
+}
+
+async function runPing(){
+  const st = document.getElementById('gasStat');
+  if(st){ st.className='gasstat wait'; st.textContent='🔄 연결 확인 중…'; }
+  try{
+    const d = await gasCall('ping', {});
+    if(st){ st.className='gasstat ok'; st.textContent='🟢 연결됨 · '+esc(d.account||'')+' · '+esc(d.time||''); }
+    runLog('연결 확인', '성공 · '+(d.account||''), true);
+    toast('실행 API 연결됨 🟢');
+    return d;
+  }catch(err){
+    if(st){ st.className='gasstat err'; st.textContent='🔴 '+String(err.message||'연결 실패').slice(0,60); }
+    runLog('연결 확인', err.message||'실패', false);
+    toast('연결 실패: '+(err.message||''));
+    throw err;
+  }
+}
+
+async function runSheetLatest(){
+  const r = runState();
+  const out = document.getElementById('runSheetOut');
+  if(out) out.innerHTML = '<div class="hint" style="text-align:left">불러오는 중…</div>';
+  try{
+    const d = await gasCall('getSheetLatest', { sheetId:r.sheetId, tabName:r.tab });
+    r.sheet = { name:d.spreadsheet||'', tab:d.tab||'', header:d.header||[], rows:d.rows||[], at:nowTime() };
+    save(); renderSheetOut();
+    runLog('시트 조회', (d.spreadsheet||'')+' · '+(d.tab||'')+' · '+((d.rows||[]).length)+'행', true);
+    return d;
+  }catch(err){
+    if(out) out.innerHTML = '<div class="mailitem"><b>시트 조회 실패</b><div class="msnip">'+esc(err.message||'')+'</div></div>';
+    runLog('시트 조회', err.message||'실패', false);
+    throw err;
+  }
+}
+
+function renderSheetOut(){
+  const out = document.getElementById('runSheetOut');
+  if(!out) return;
+  const s = runState().sheet;
+  if(!s){ out.innerHTML=''; return; }
+  let cols = (s.header||[]).length;
+  (s.rows||[]).forEach(x=>{ if(x && x.cells && x.cells.length > cols) cols = x.cells.length; });
+  if(!cols) cols = 1;
+  let head = '<tr><th>#</th>';
+  for(let i=0;i<cols;i++) head += '<th>'+esc((s.header&&s.header[i])||('열'+(i+1)))+'</th>';
+  head += '</tr>';
+  const body = (s.rows||[]).map(x=>{
+    let tr = '<tr><td class="rn">'+esc(x.row)+'</td>';
+    for(let i=0;i<cols;i++) tr += '<td>'+esc((x.cells&&x.cells[i])||'')+'</td>';
+    return tr+'</tr>';
+  }).join('');
+  out.innerHTML = '<div class="hint" style="text-align:left">'+esc(s.name)+' · '+esc(s.tab)+' · 마지막 '+(s.rows||[]).length+'행 ('+esc(s.at)+')</div>'
+    + '<table class="sheettable"><thead>'+head+'</thead><tbody>'+(body || '<tr><td colspan="'+(cols+1)+'">데이터 행이 없습니다</td></tr>')+'</tbody></table>';
+}
+
+async function runListTabs(){
+  const r = runState();
+  const out = document.getElementById('runSheetOut');
+  if(out) out.innerHTML = '<div class="hint" style="text-align:left">탭 목록 불러오는 중…</div>';
+  try{
+    const d = await gasCall('listTabs', { sheetId:r.sheetId });
+    const tabs = d.tabs||[];
+    if(out){
+      out.innerHTML = '<div class="hint" style="text-align:left">'+esc(d.spreadsheet||'')+' · 탭 '+tabs.length+'개 — 눌러서 선택</div>'
+        + '<div class="row" style="margin-top:8px">'+tabs.map(t=>'<button class="chip sm '+(t===r.tab?'active':'')+'" data-picktab="'+esc(t)+'" type="button">'+esc(t)+'</button>').join('')+'</div>';
+      out.querySelectorAll('[data-picktab]').forEach(b=>b.addEventListener('click', ()=>{
+        const r2 = runState(); r2.tab = b.dataset.picktab; save(); renderRun(); runSheetLatest();
+      }));
+    }
+    runLog('탭 목록', tabs.length+'개', true);
+    return d;
+  }catch(err){
+    if(out) out.innerHTML = '<div class="mailitem"><b>탭 목록 실패</b><div class="msnip">'+esc(err.message||'')+'</div></div>';
+    runLog('탭 목록', err.message||'실패', false);
+    throw err;
+  }
+}
+
+async function runAppendRow(){
+  const r = runState();
+  const input = document.getElementById('runRowVals');
+  const raw = input ? input.value.trim() : '';
+  if(!raw){ toast('추가할 값을 쉼표로 입력해 주세요'); if(input) input.focus(); return; }
+  const vals = raw.split(',').map(v=>v.trim());
+  if(vals.length > 30){ toast('한 행에는 30칸까지만 넣을 수 있어요'); return; }
+  if(!confirm('이 값을 시트 맨 아래 행에 추가할까요?\n\n'+vals.join('  |  '))) return;
+  const out = document.getElementById('runSheetOut');
+  try{
+    const d = await gasCall('appendSheetRow', { sheetId:r.sheetId, tabName:r.tab, values:vals });
+    toast('시트 '+d.row+'행에 추가했어요 ✅');
+    if(out) out.innerHTML = '<div class="mailitem"><b>추가 완료 · '+esc(d.tab||'')+' '+esc(d.row)+'행</b><div class="msnip">'+esc(vals.join(' · '))+'</div></div>';
+    runLog('시트 행 추가', (d.tab||'')+' '+d.row+'행', true);
+    if(input) input.value='';
+    setTimeout(()=>{ runSheetLatest().catch(()=>{}); }, 700);
+    return d;
+  }catch(err){
+    if(out) out.innerHTML = '<div class="mailitem"><b>행 추가 실패</b><div class="msnip">'+esc(err.message||'')+'</div></div>';
+    runLog('시트 행 추가', err.message||'실패', false);
+    throw err;
+  }
+}
+
+async function runInbox(){
+  const out = document.getElementById('runInboxOut');
+  if(out) out.innerHTML = '<div class="hint" style="text-align:left">받은편지함 불러오는 중…</div>';
+  try{
+    const d = await gasCall('listRecentGmail', { limit:5 });
+    const items = d.items||[];
+    if(out){
+      out.innerHTML = items.length ? items.map(m=>
+        '<div class="mailitem"><b>'+esc(m.subject||'(제목 없음)')+'</b>'
+        + '<div class="mfrom">'+esc(m.from||'')+' · '+esc(m.date||'')+'</div>'
+        + (m.snippet ? '<div class="msnip">'+esc(m.snippet)+'</div>' : '')+'</div>'
+      ).join('') : '<div class="hint" style="text-align:left">받은편지함이 비어 있습니다</div>';
+    }
+    runLog('받은편지함', items.length+'건', true);
+    return d;
+  }catch(err){
+    if(out) out.innerHTML = '<div class="mailitem"><b>메일 조회 실패</b><div class="msnip">'+esc(err.message||'')+'</div></div>';
+    runLog('받은편지함', err.message||'실패', false);
+    throw err;
+  }
+}
+
+function mailFields(){
+  return {
+    to: (document.getElementById('runMailTo')||{}).value ? document.getElementById('runMailTo').value.trim() : '',
+    subject: document.getElementById('runMailSubject') ? document.getElementById('runMailSubject').value.trim() : '',
+    body: document.getElementById('runMailBody') ? document.getElementById('runMailBody').value : ''
+  };
+}
+async function runSendMail(){
+  const f = mailFields();
+  if(!f.to || f.to.indexOf('@') < 0){ toast('받는사람 메일 주소를 확인해 주세요'); return; }
+  if(!String(f.body||'').trim()){ toast('본문을 입력해 주세요'); return; }
+  if(!confirm('지금 실제로 메일을 보냅니다.\n\n받는사람: '+f.to+'\n제목: '+(f.subject||'(제목 없음)')+'\n\n보낼까요?')) return;
+  return sendMailNow(f, false);
+}
+async function sendMailNow(f, quiet){
+  const out = document.getElementById('runMailOut');
+  if(out) out.innerHTML = '<div class="hint" style="text-align:left">발송 중…</div>';
+  try{
+    const d = await gasCall('sendGmail', { to:f.to, subject:f.subject, body:f.body });
+    if(out) out.innerHTML = '<div class="mailitem"><b>발송 완료 ✅</b>'
+      + '<div class="mfrom">'+esc(d.to||f.to)+' · '+esc(d.sentAt||'')+(d.todayCount?' · 오늘 '+esc(d.todayCount)+'통':'')+'</div>'
+      + '<div class="msnip">'+esc(d.subject||f.subject||'(제목 없음)')+'</div></div>';
+    runLog('메일 발송', (d.to||f.to)+' · '+(d.subject||f.subject||''), true);
+    if(!quiet) toast('메일을 보냈어요 ✅');
+    return d;
+  }catch(err){
+    if(out) out.innerHTML = '<div class="mailitem"><b>발송 실패</b><div class="msnip">'+esc(err.message||'')+'</div></div>';
+    runLog('메일 발송', err.message||'실패', false);
+    if(!quiet) toast('발송 실패: '+(err.message||''));
+    throw err;
+  }
+}
+
+function renderRunLog(){
+  const box = document.getElementById('runLogBox');
+  if(!box) return;
+  const log = runState().log || [];
+  box.innerHTML = log.length
+    ? log.map(l=>'<div class="ln'+(l.ok?'':' bad')+'"><span class="t">'+esc(l.at)+'</span><span>'+(l.ok?'✅':'⚠️')+' '+esc(l.kind)+' · '+esc(l.text)+'</span></div>').join('')
+    : '<div class="hint" style="text-align:left">아직 실행 기록이 없습니다</div>';
+}
+
+function renderRun(){
+  const r = runState();
+  const sId = document.getElementById('runSheetId');
+  if(sId && document.activeElement !== sId) sId.value = r.sheetId || '';
+  const tb = document.getElementById('runTab');
+  if(tb && document.activeElement !== tb) tb.value = r.tab || '';
+  const u = document.getElementById('gasUrl');
+  if(u && document.activeElement !== u) u.value = r.gasUrl || '';
+  const tk = document.getElementById('gasToken');
+  if(tk && document.activeElement !== tk) tk.value = r.gasToken || '';
+  const cfg = document.getElementById('gasCfg');
+  if(cfg) cfg.hidden = !r.cfgOpen;
+  const pres = document.getElementById('sheetPresets');
+  if(pres){
+    pres.innerHTML = SHEET_PRESETS.map(p=>
+      '<button class="chip sm '+(p.sheetId===r.sheetId?'active':'')+'" data-preset="'+p.key+'" type="button">'+esc(p.name)+'</button>'
+    ).join('');
+  }
+  renderSheetOut();
+  renderRunLog();
+}
+
+/* 실행실 버튼 */
+document.getElementById('gasPing').addEventListener('click', ()=>{ runPing().catch(()=>{}); });
+document.getElementById('gasCfgBtn').addEventListener('click', ()=>{
+  const r = runState(); r.cfgOpen = !r.cfgOpen; save(); renderRun();
+});
+document.getElementById('gasCfgSave').addEventListener('click', ()=>{
+  const r = runState();
+  r.gasUrl = document.getElementById('gasUrl').value.trim();
+  r.gasToken = document.getElementById('gasToken').value.trim();
+  r.cfgOpen = false; save(); renderRun(); toast('저장했어요 · 연결 확인을 눌러보세요');
+});
+document.getElementById('sheetPresets').addEventListener('click', e=>{
+  const b = e.target.closest('[data-preset]'); if(!b) return;
+  const p = SHEET_PRESETS.filter(x=>x.key===b.dataset.preset)[0]; if(!p) return;
+  const r = runState(); r.sheetId = p.sheetId; r.tab = p.tab || ''; save(); renderRun();
+  toast(p.name+' 선택 · 최근 5행 보기');
+});
+document.getElementById('runSheetId').addEventListener('change', ()=>{
+  runState().sheetId = document.getElementById('runSheetId').value.trim(); save(); renderRun();
+});
+document.getElementById('runTab').addEventListener('change', ()=>{
+  runState().tab = document.getElementById('runTab').value.trim(); save();
+});
+document.getElementById('runTabs').addEventListener('click', ()=>{ runListTabs().catch(()=>{}); });
+document.getElementById('runSheetLatest').addEventListener('click', ()=>{ runSheetLatest().catch(()=>{}); });
+document.getElementById('runSheetAddBtn').addEventListener('click', ()=>{
+  const box = document.getElementById('runSheetAddBox');
+  if(!box) return;
+  box.hidden = !box.hidden;
+  if(!box.hidden){ const el = document.getElementById('runRowVals'); if(el) el.focus(); }
+});
+document.getElementById('runRowSend').addEventListener('click', ()=>{ runAppendRow().catch(()=>{}); });
+document.getElementById('runInbox').addEventListener('click', ()=>{ runInbox().catch(()=>{}); });
+document.getElementById('runMailSend').addEventListener('click', ()=>{ runSendMail().catch(()=>{}); });
+
+/* 실행실 바로가기 (지휘실·회의실) */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-runquick]'); if(!b) return;
+  const k = b.dataset.runquick;
+  go('run');
+  setTimeout(()=>{
+    if(k==='inbox') runInbox().catch(()=>{});
+    else if(k==='sheet') runSheetLatest().catch(()=>{});
+    else if(k==='mail'){ const el = document.getElementById('runMailTo'); if(el) el.focus(); }
+  }, 150);
+});
+
+/* =========================================================
    boot
    ========================================================= */
 function boot(){
@@ -2213,6 +2810,7 @@ function boot(){
   renderApi();
   renderNotes();
   renderCmd();
+  renderRun();
   document.getElementById('noteTitle').value = S.draft.title || '';
   document.getElementById('noteBody').value = S.draft.body || '';
   applyMe();
