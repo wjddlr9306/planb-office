@@ -178,20 +178,21 @@ function getSheetLatest_(p) {
     return { ok: true, action: 'getSheetLatest', data: { spreadsheet: ss.getName(), tab: sh.getName(), header: [], rows: [], lastRow: 0 } };
   }
   var header = sh.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
-  var from = Math.max(2, lastRow - 4);
-  var rows = [];
+  var from = Math.max(2, lastRow - 59);
+  var picked = [];
   if (lastRow >= 2) {
     var vals = sh.getRange(from, 1, lastRow - from + 1, lastCol).getDisplayValues();
-    for (var i = 0; i < vals.length; i++) {
+    for (var i = vals.length - 1; i >= 0 && picked.length < 5; i--) {
       var row = vals[i];
-      var joined = row.join('').replace(/\s/g, '');
-      if (joined) rows.push({ row: from + i, cells: row });
+      var rest = row.slice(1).join('').replace(/\s/g, '');
+      var has = row.length > 1 ? !!rest : !!String(row[0] || '').trim();
+      if (has) picked.unshift({ row: from + i, cells: row });
     }
   }
   return {
     ok: true,
     action: 'getSheetLatest',
-    data: { spreadsheet: ss.getName(), tab: sh.getName(), header: header, rows: rows, lastRow: lastRow }
+    data: { spreadsheet: ss.getName(), tab: sh.getName(), header: header, rows: picked, lastRow: lastRow }
   };
 }
 

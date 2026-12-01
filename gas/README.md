@@ -7,7 +7,9 @@
 - 프로젝트: `플랜비 비서실 실행 API` (Google Apps Script, 소유 `wjddlr9306@gmail.com`)
 - 프로젝트 ID: `1E-vxEnuwnh-XNhyWzGfFRcpvM350SBtU2kYRRmC5IsEBw2SErQz1vrnq`
 - 웹 앱 URL: `https://script.google.com/macros/s/AKfycbzWv3_zf0G5VU_jz7AqcC_vWycNtoM17nnyuSW_soTrK76lYiPVjPl4vwbWC1f3Tdjl/exec`
-- 버전: 3 (2026-12-02 05:1x, 같은 URL 유지) — 1: 최초 배포 / 2: sendGmail 호출명 수정 / 3: 시트 값은 화면 표시값(getDisplayValues) 사용
+- 버전: 6 (2026-12-02 05:22, 같은 URL 유지)
+  - 1: 최초 배포 / 2: `sendGmail` 호출명 오타 수정 / 3: 시트 값은 화면 표시값(`getDisplayValues`)
+  - 4~6: "최근 5행"을 **값이 있는 마지막 5행**(순번만 채워진 빈 줄 제외)으로 조회
 - 실행 계정: `wjddlr9306@gmail.com` (나)
 - 액세스 권한: 모든 사용자
 - 실행 토큰: `98m9RIQ2jcyGjqMdoiYY8n25` (`Code.gs`의 `CFG.TOKEN`)
@@ -37,6 +39,7 @@
 - **금액·단가·예산은 서버가 만들지 않습니다.** 앱이 보낸 값만 기록합니다.
 - 발송은 하루 40통(`CFG.DAILY_MAIL_CAP`)까지. `Script Properties`의 `mail_YYYYMMDD`에 카운트합니다.
 - `getSheetLatest`는 셀의 **화면 표시값**(`getDisplayValues`)을 돌려줍니다. 시트에 보이는 날짜·서식 그대로 앱에 나타납니다.
+  "최근 5행"은 마지막 60행을 훑어 **A열(순번) 말고 다른 칸에 값이 있는 행** 5개를 고릅니다(미리 채워 둔 빈 순번 줄 제외).
 - `appendSheetRow`는 `appendRow` 대신 `setValues`로 맨 아래 다음 행에 넣습니다(수식 해석 없이 입력).
   `12/02` 같은 값은 구글 시트 설정에 따라 날짜로 저장될 수 있습니다(기존 시트에 손으로 넣을 때와 같음).
 
